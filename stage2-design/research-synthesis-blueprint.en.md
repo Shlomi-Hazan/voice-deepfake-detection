@@ -3,12 +3,12 @@
 
 **Researchers:** Shlomi Hazan & Maayan Adler  
 **Course:** Advanced Topics in Machine Learning, HIT  
-**Version:** 2.2 — November 7, 2026  
+**Version:** 2.4.1 — November 13, 2026  
 **Status:** Experimental Blueprint — **Pre-EDA; the decision protocol is defined but the splits themselves have not yet been verified**  
 **Base document:** *Document A — Integrated Literature Review, Final Revised (HE)*  
 **Literature foundation:** 12 papers studied by guided reading; the nine original research papers, Research Paper 10 — AT-ADD, and the two dataset papers MLAAD and PhonemeDF.
 
-> **Validity note:** v2.2 preserves the corrections of v2.1 and sharpens two experimental contracts: (a) OC-Pure also requires an advance choice of Checkpoint/Layer/Pooling without Fake labels; (b) Contrast S increases external Real and Fake proportionally and preserves as far as possible the **overall** class ratio. This is not evidence that a Split Manifest was created or that EDA, Model Selection, Bootstrap, or Dataset Admission Gates were run.
+> **Validity note — a final version for pre-EDA planning:** v2.4 preserves the corrections of v2.2 and the DC0–DC3 design from v2.3, and clarifies: (a) every class ratio will be derived from the specific `train_manifest` and not from the full course data; (b) DC0–DC3 will be defined as either an In-Domain Held-Out or **Cross-Dataset with External Augmentation**, and will not be mistakenly claimed to be `Train-on-Source-Only`; (c) E5 and DC3 may be the same run, not two replications; (d) MLAAD-tiny is a **first candidate for a feasibility check**, not a dataset that has already been approved; (e) the RQ3 model will be chosen and locked without using the results of RQ3 tests; (f) preparation for the final presentation is added. The document contains no results of EDA, models, or rights checks that have already been carried out.
 
 **Framing note:** This is an internal master document, not a two-page Stage 2 report. It gathers decisions, conditional plans, and validity rules; the submission documents and notebooks will be derived from it. Every numerical result attributed to a paper is a **published finding** and not a result of the project. There is no claim here that the external dataset has already been downloaded, that the speaker identifiers in the course file were checked, or that a model was run.
 
@@ -20,7 +20,7 @@ The project seeks to build a detector for real versus fake speech, and to examin
 
 The course dataset contains **1,520 WAV clips, four seconds long, 16kHz, mono**: 300 Real and 300 Fake from ASVspoof 5, 300 Real and 300 Fake from CodecFake, and 320 Real from M-AILABS. In total **920 Real and 600 Fake**. A separate competition test set will be published later, without labels, and the project is required to produce for it a CSV in the format `id,score`, where a high score means a higher suspicion of forgery. The first training will be **MFCC + Logistic Regression**; the minimal representation comparison will also include **CQCC + Logistic Regression** and **Frozen wav2vec 2.0 + Logistic Regression**; subsequently **M3 — One-Class SVM** on the same wav2vec 2.0 representations is a **planned core experiment** for examining the learning axis, subject to documented feasibility gates. WavLM, AASIST-L, Deep SVDD, Feature Fusion, Forensic Reconstruction, and Ensemble will remain reasoned extensions, not automatic commitments.
 
-The document anchors the lessons from the new papers: **MLAAD** offers TTS and language diversity but does not prove that v11 is superior thanks to the diversity, since the generalization experiments in the paper were carried out on v1; **PhonemeDF** enables parallel source/output and phonetic analysis, but requires grouping source families and distinguishing between KLD/Accuracy at the phoneme level and EER at the recording level; **AT-ADD** demonstrates that success on Dev does not guarantee Robustness on Eval, and that Macro-F1, Real/Fake metrics, and error analysis complement a single metric, but its audio is **not a verified, available training/test source** for us. The document preserves all the earlier decisions, and adds an expansion protocol that can be falsified and not only an argument that "more data" should help.
+The document anchors the lessons from the new papers: **MLAAD** offers TTS and language diversity but does not prove that v11 is superior thanks to the diversity, since the generalization experiments in the paper were carried out on v1; **PhonemeDF** enables parallel source/output and phonetic analysis, but requires grouping source families and distinguishing between KLD/Accuracy at the phoneme level and EER at the recording level; **AT-ADD** demonstrates that success on Dev does not guarantee Robustness on Eval, and that Macro-F1, Real/Fake metrics, and error analysis complement a single metric, but its audio is **not a verified, available training/test source** for us. The document preserves all the earlier decisions, and adds an expansion protocol that can be falsified and not only an argument that "more data" should help. Within RQ3 there are now **two conditional and complementary experiments**: an E0–E5 experiment examining Size × Diversity, and a DC0–DC3 experiment examining whether MLAAD and PhonemeDF provide a separate or complementary contribution under a fixed data budget. Before both, EDA, feasibility gates, and locking the RQ3 model without using external-evaluation results are required.
 
 ## 1. The Purpose of the Document, Sources, and Types of Claims
 
@@ -42,7 +42,7 @@ We will not attribute to a paper an ability or result that was not measured in i
 | One-Class | Comparison on the same frozen Encoder | A clear separation between Pure One-Class and Supervised Validation |
 | Split | Speaker-aware, preventing Leakage | A distinction between true Leakage and Protocol Mismatch; grouping source derivatives |
 | Evaluation | EER central, checks by source/system | Macro-F1, Real/Fake Recall, CI, documenting Threshold conditions, and defining three types of Shift |
-| Training expansion | No external dataset was decided in advance | MLAAD and PhonemeDF as *Conditional GO* only; experiments to isolate size versus diversity |
+| Training expansion | No external dataset was decided in advance | MLAAD and PhonemeDF as *Conditional GO* only; Size × Diversity (E0–E5) and, separately, Dataset Contribution & Complementarity (DC0–DC3), without a commitment to implementation |
 | AT-ADD | Does not appear in the old Document B | A methodological source only, not an available Dataset; adopting analysis of Replay/BigVGAN failures and Real Shift |
 | Course conditions | 1,520 recordings, a separate competition | Priority that every novelty meet the requirements and be reproducible |
 
@@ -81,7 +81,7 @@ Central implication: the benefit of **a representation change**, **a learning ch
 
 **RQ2 — Learning Paradigm (a planned core).** On the same frozen Encoder, does a One-Class SVM trained on Real only cope better with unknown attacks compared with a binary Logistic Regression? For every result it will be noted whether Fake labels were used in Validation.
 
-**RQ3 — Training Data Diversity (conditional on Gates).** For the same training-example budget, does increasing the number of TTS/VC systems/families improve generalization to Generators not included in training, beyond the effect of adding a number of examples from the same family? If the variables cannot be isolated, the question will be defined as a limited descriptive experiment, and not as proof of causality.
+**RQ3 — Training Data Diversity & External Dataset Contribution (conditional on Gates).** For the same training-example budget, does increasing the number of TTS/VC systems/families improve generalization to Generators not included in training, beyond the effect of adding a number of examples from the same family? When it is possible to include both sources, we will also examine whether MLAAD and PhonemeDF contribute complementary information under a fixed external budget. These are two different comparisons: E0–E5 examines Size × Diversity while DC0–DC3 examines source contribution and complementarity. If the variables cannot be isolated, the result will be presented as a limited comparison of training mixes and not as proof of causality.
 
 **A cross-cutting evaluation layer:** Speaker-Disjoint, Leave-One-System-Out, Cross-Dataset, channel conditions, and analysis by source; it is not a collection of independent research questions. The adaptation of each protocol to the data will depend on the EDA and the Metadata.
 
@@ -94,10 +94,11 @@ Central implication: the benefit of **a representation change**, **a learning ch
 | H2 — Learning Paradigm | M3 may achieve a lower EER than the M2 system on the main generalization test | `EER(M3) − EER(M2)` with Real Recall and False Alarms on a new Real source | A comparison of whole paradigms and a different label budget, not isolation of the classifier alone |
 | H3a — Size | A proportional addition of Real and Fake from the same Generator mix may improve generalization | E1 versus E2 on a fixed Holdout, while controlling the final class ratio in Train | Does not isolate Generator diversity; if the balance changes, Confounding should be reported |
 | H3b — Diversity Allocation | With the same number of external Fake **and Real**, spreading the Fake across more Generators/families may improve generalization | E3 versus E4 with N and R fixed, replications of system composition and matched Real | Tests a **budget-allocation policy**; the number of examples per Generator necessarily varies |
+| H3c — Dataset Complementarity (secondary and conditional) | A balanced mix of MLAAD and PhonemeDF may contribute more than the same external budget from each dataset separately | DC3 versus DC1/DC2 on the same fixed Eval, with identical N/R, Encoder, and tuning protocol | The difference also includes language, speakers, sources, and generation families; it is not proof that VC is the cause |
 | H4 — Augmentation | Processing balanced in Real and Fake may improve robustness | Perturbed EER without unreasonable harm to Clean EER | A secondary analysis/extension |
 | H5 — Error Heterogeneity | The error distribution is not uniform by Generator and Real source | Fake/Real Recall and descriptions of the Score distribution by subset | Does not prove which causal feature the model learned |
 
-**A pre-registration rule:** a single primary endpoint will be chosen according to the gates of Section 6.7, before training and before viewing model scores on Test. The decision will be reported as supported / not supported / undecided due to uncertainty or feasibility. Success of H1/H2 should not be declared on the basis of a single Fold chosen retrospectively. H3a/H3b are conditional on access, rights, data composition, and Gates, and are not a condition for completing the course.
+**A pre-registration rule:** a single primary endpoint will be chosen according to the gates of Section 6.7, before training and before viewing model scores on Test. The decision will be reported as supported / not supported / undecided due to uncertainty or feasibility. Success of H1/H2 should not be declared on the basis of a single Fold chosen retrospectively. H3a/H3b/H3c are conditional on access, rights, data composition, and Gates, and are not a condition for completing the course. H3c is a secondary hypothesis, and not an additional core track.
 
 ## 4. Course Data, Labels, and Task Definition
 
@@ -359,15 +360,15 @@ WavLM provides a competitor on the SSL representation, not a promise of improvem
 
 | Source | What it contributes | A prominent risk | Usage decision |
 |---|---|---|---|
-| MLAAD (version v11 described) | A synthetic dataset mainly TTS, 205 models, 54 languages, metadata | No Real in the distribution itself; an M-AILABS source; licenses and speaker/text dependence | Conditional GO for a small pilot only |
+| MLAAD (paper documentation/version v11); MLAAD-tiny as a pilot candidate | Synthetic-speech diversity mainly TTS and languages; in v11, 205 models and 54 languages are reported | The scope/composition of tiny is **not necessarily equivalent to v11**; an M-AILABS source; licenses, matching Real, and speaker/text dependence | Check **MLAAD-tiny first** for feasibility, only after G1–G7 |
 | PhonemeDF | 4 TTS + 3 VC, 28,539 source families from LibriSpeech, parallel recordings/TextGrid | Derivatives from the same recording; licensing of derivatives and phoneme boundaries | Conditional GO for a small pilot; priority for Record-Level examples |
 | AT-ADD Track 1 | An evaluation protocol for Unseen Generators and Channel Shift | No verified practical access; licensing terms not checked | **Not** for training and not for a direct Test at this stage |
 
-The results reported on MLAAD do not verify that version v11 improves generalization compared with v1. The phonetic results of PhonemeDF do not verify an EER improvement in training expansion. Therefore every integration decision is conditional on **our experiment** and on the Gates of Section 9.2.
+The results reported on MLAAD do not verify that version v11 improves generalization compared with v1, and do not verify expected results for MLAAD-tiny. **MLAAD-tiny was chosen as an initial pilot candidate because of its expected lower workload**, not because its number of models, languages, clips, source identities, Real/Fake ratio, or metadata were verified as suitable for the project. During the Gate we will check the version, the number of files, the number of Generators and sources, the availability of Original IDs/speakers, licensing, and whether a matching Real can be created. If it does not provide the controls, we will consider a controlled subsample from another version or give up on RQ3. The phonetic results of PhonemeDF do not verify an EER improvement in training expansion. Every integration is conditional on **our experiment** and on the Gates of Section 9.2.
 
 ### 9.2 Dataset Admission Gates — Before Downloading Audio at a Significant Scale
 
-**G1 — Access:** URL, download permissions, file scope, and version documentation can be verified. **G2 — License:** the usage, distribution, and derivative rights of the Audio, the model, the Real files, and the sources are verified separately; academic research does not exempt one from checking terms. For MLAAD, CC BY-NC 4.0 was declared on the dataset page that was examined; it should be verified at the time of download and the Real sources checked separately. For PhonemeDF one should not assume that all synthesis derivatives are automatically permitted under the LibriSpeech license. **G3 — Provenance:** Source IDs, speakers, texts, Generator/Family, reference files, and source associations are available and understood. **G4 — Overlap:** there is no prohibited overlap with course clips held in Test or with Negatives intended for external evaluation; M-AILABS/MLAAD and LibriSpeech/LibriVox are checked in particular. **G5 — Compute:** a small pilot can be processed locally and leaves time for running the main experiments. **G6 — Balance:** Real+Fake sets can be created with a controlled source composition and Eval data that does not leak into Train. **G7 — Reproducibility:** identifiers, version, selection script, list of examples, and seed are saved.
+**G1 — Access:** URL, download permissions, file scope, and version documentation can be verified; for MLAAD-tiny the file features, the Generator list, languages, Real/Fake, IDs, and source availability must be documented separately, without automatically projecting v11 data onto tiny. **G2 — License:** the usage, distribution, and derivative rights of the Audio, the model, the Real files, and the sources are verified separately; academic research does not exempt one from checking terms. For MLAAD, CC BY-NC 4.0 was declared on the dataset page that was examined; it should be verified at the time of download and the Real sources checked separately. For PhonemeDF one should not assume that all synthesis derivatives are automatically permitted under the LibriSpeech license. **G3 — Provenance:** Source IDs, speakers, texts, Generator/Family, reference files, and source associations are available and understood. **G4 — Overlap:** there is no prohibited overlap with course clips held in Test or with Negatives intended for external evaluation; M-AILABS/MLAAD and LibriSpeech/LibriVox are checked in particular. **G5 — Compute:** a small pilot can be processed locally and leaves time for running the main experiments. **G6 — Balance:** Real+Fake sets can be created with a controlled source composition and Eval data that does not leak into Train. **G7 — Reproducibility:** identifiers, version, selection script, list of examples, and seed are saved.
 
 Each Gate will be recorded as `PASS`, `FAIL`, or `UNKNOWN`, with evidence. **UNKNOWN is not PASS**. If G2/G3/G4 fail, the dataset should not be included in a main experiment and a diversity conclusion should not be presented. If only Fake can be used and a matching Real cannot be created, we will report that the experiment is exposed to Dataset–Label Confounding, and will not claim that we neutralized it.
 
@@ -379,7 +380,7 @@ The internal competition problem: 320 M-AILABS examples are Real only. One shoul
 
 ### 9.4 The Experiment Matrix: Size × Diversity
 
-We will denote by `N` the number of **external Fake examples** chosen in addition to the course's fixed Train; `R` the number of **external Real examples**; `K` the number of unique Generator systems; `F` the number of Generator families (TTS/VC/Codec, when available). We will document separately the source, text, language, number of independent source families, and the **final** class ratio within the whole Train. **In Contrast S (E1 versus E2) N and R will grow together proportionally**, so that the class ratio and the overall mix are preserved as far as possible. It is not possible to keep both R constant and a constant class ratio when N changes. In contrast, **in Contrast D (E3 versus E4) both N and R will remain constant**, in order to examine allocating the same budget to a diversity of Generators. **N and R do not include Validation/Test**; derivatives of the same source must not be passed between the splits.
+We will denote by `N` the number of **external Fake examples** chosen in addition to the **locked Train Manifest of the particular protocol** (not necessarily all the course data); `R` the number of **external Real examples**; `K` the number of unique Generator systems; `F` the number of Generator families (TTS/VC/Codec, when available). We will document separately the source, text, language, number of independent source families, and the **final** class ratio within the whole Train. **In Contrast S (E1 versus E2) N and R will grow together proportionally**, so that the class ratio and the overall mix are preserved as far as possible. It is not possible to keep both R constant and a constant class ratio when N changes. In contrast, **in Contrast D (E3 versus E4) both N and R will remain constant**, in order to examine allocating the same budget to a diversity of Generators. **N and R do not include Validation/Test**; derivatives of the same source must not be passed between the splits.
 
 | Experiment | Course Train | External Fake | External Real | Diversity | The question examined | Permitted interpretation |
 |---|---|---:|---:|---|---|---|
@@ -394,11 +395,13 @@ Note: E2 and E3 can use **the same experimental arm**; they appear in two analyt
 
 ### 9.5 Primary Comparisons and How Confounding Is Prevented
 
-**Contrast S — Size Effect:** E1 versus E2, with approximately the same Generator list, the same Real families and sources, the same TTS/VC ratios, and the same processing methods. We will increase **`N_low → N_high` and `R_low → R_high` by the same growth factor**, as far as the availability of matching Real sources allows, and verify the class rate **in the whole Train after adding the course's fixed base**, and not only in the external part. Since the base ratio is 920 Real versus 600 Fake, adding at a 1:1 ratio will not necessarily preserve the base ratio. One can choose an addition ratio that matches the course base or an identical declared sampling/balancing policy in all arms; if the final composition is not preserved, we will report that the comparison also includes a Class Balance change and will not attribute the result to Size alone. We will set in advance the source/speaker/language mix, proportional sampling for each Generator, and a fixed Balance/Weights policy, and document the number of **independent recordings at the source level** alongside the number of files. We will prefer a small arm that is a grouped subsample of the large arm, without using Eval results for selection.
+**Contrast S — Size Effect:** E1 versus E2, with approximately the same Generator list, the same Real families and sources, the same TTS/VC ratios, and the same processing methods. The base Real:Fake ratio will be computed **from the `train_manifest` locked for the same protocol and the same run**. The numbers 920 Real and 600 Fake describe **the full course dataset**, and not necessarily the Train. For example, in a Cross-Dataset definition that trains on ASVspoof 5 only, the source mix is different, and it may change further after separation by speakers and source derivatives.
+
+We will increase **`N_low → N_high` and `R_low → R_high` by the same growth factor**, as far as the availability of matching Real sources allows. We will choose an addition at a ratio close to the class ratio of **the relevant Train**, or apply a controlled sampling policy that was defined in advance, while reporting the final actual ratio in each arm. **Class Weights may change the relative contribution of the classes to the training function, but do not change the number of Real/Fake recordings or the physical class ratio; therefore they are not a substitute for control over the balance of examples between Size arms.** If weights are used, their policy is fixed and reported separately from the data-composition control. If `R` is kept constant but `N` grows, this is a **Size + Class-Balance Shift**, and not a clean Size experiment. If even with proportional growth it is not possible to preserve source/speaker/language/mix, we will explicitly report which factors remained changing and will not attribute differences to Size alone. We will document the number of **independent recordings at the source level** alongside the number of files, the proportions of Generators, and the Balance/Weights policy, and we will prefer a small arm that is a grouped subsample of the large one, without looking at Eval.
 
 **Contrast D — Diversity Allocation:** E3 versus E4 with **exactly the same N and the same R**, the same overall class ratio, and the same size/Pooling policy. One can compare `K0=2` versus `K1=6` only if each group has at least enough independent examples; these are **numerical examples**, not set values. We will maintain a matched Real representation. If E4 introduces VC and E3 only TTS, the result measures *family diversity*, not only the number of models, and this must be declared.
 
-**Contrast Source:** if MLAAD alone, PhonemeDF alone, and a combination are examined, this is also a change of **source/language/speaker**, not only a change of Diversity. We will not conclude from this what caused the improvement without additional controls.
+**Contrast Source:** if MLAAD alone, PhonemeDF alone, and a combination are examined, this is also a change of **source/language/speaker**, not only a change of Diversity. The experiment is institutionalized separately in Section 9.9 (DC0–DC3), and is not automatically identified with E1/E2/E3 in the Size × Diversity matrix. We will not conclude from it alone what the causal factor for the improvement is.
 
 **The conditional expansion metric:** EER on **the same fixed Holdout groups** set before the experiments; secondary: Real/Fake Recall and Macro-F1 at the Validation threshold. If a Holdout group includes only systems already in training, it tests In-domain; if new external systems are held out, an Unseen-Generator claim can be made only according to the verified separation. External data will never include examples of the Eval intended for OOD.
 
@@ -408,18 +411,78 @@ Since PhonemeDF produces several derivatives per source, **the number of files i
 
 ### 9.7 Pilot Check and Stopping Rules
 
-We will carry out a **Small Data First** pilot: verifying 100–300 examples/metadata (an estimated working number, not a research requirement), Hash/source checks, creating a grouped split, extracting Features, and checking Scores' validity. If there is no clear licensing, if the matching Real is missing, if an Overlap with Test is found, or if creating the comparisons requires introducing several changing factors simultaneously without the possibility of control — we will stop RQ3 and leave it as *Not Feasible Under Verified Constraints*. This is a legitimate design result and not a project failure.
+We will carry out a **Small Data First** pilot, in which **MLAAD-tiny is the first candidate for examining MLAAD**, and not an automatic download of the full MLAAD: verifying 100–300 examples/metadata (an estimated working number, not a research requirement), Hash/source checks, creating a grouped split, extracting Features, and checking Scores' validity. If there is no clear licensing, if the matching Real is missing, if an Overlap with Test is found, or if creating the comparisons requires introducing several changing factors simultaneously without the possibility of control — we will stop RQ3 and leave it as *Not Feasible Under Verified Constraints*. This is a legitimate design result and not a project failure.
 
 ### 9.8 What Must Not Be Done in the Expansion Experiments
 
 - Adding only external Fake from a particular source and then attributing the improvement to "forgery diversity" without control over source/class.
 - Mixing PhonemeDF's original Real with a derivative of it on the other side of Train/Test.
-- Downloading 82GB and more of material before verifying licensing, access, and the ability to fit; a pilot first.
+- Downloading a large external dataset before verifying licensing, access, and the ability to fit; we will start from a small pilot (MLAAD-tiny if verified as suitable), and will not assume in advance the dataset's size or structure.
 - Choosing K, N, systems, or a threshold on the basis of the Test results intended to verify them.
 - Counting seven derivatives of the same sentence as seven independent source families.
 - Concluding from PhonemeDF's KLD findings that the EER in the course will necessarily improve.
 - Presenting an improvement from MLAAD v11 as if it had already been measured in the paper on this version.
 - Including AT-ADD as a direct training/test experiment without verified access and licensing.
+
+### 9.9 External Dataset Contribution & Complementarity — The DC0–DC3 Experiment (Conditional)
+
+**Research motivation.** The E0–E5 experiments deal with the effect of *size* and *the spread of examples between forgery systems*. In addition, MLAAD and PhonemeDF differ in the types of systems, the languages, the speech sources, and the relations between Real and Fake. Therefore we ask a complementary question: **does combined training on these two sources provide a benefit beyond training with each source separately, when the size of the addition is kept constant?** This addition is a conditional check within RQ3, not an additional central research question, and not a substitute for E0–E5.
+
+#### 9.9.1 The Arm Matrix and Numbering
+
+This experiment has the prefix **DC** so as not to overwrite E0–E5 from Section 9.4. All of them start from the same **locked Train Manifest of the particular DC protocol** (and the same Split), use the same base model/representation chosen in advance, and are evaluated on the same held-out Test. One should not assume that the Course Train necessarily includes all three course datasets: it may include only the source dataset in a Cross-Dataset experiment, or the data permitted in P0.
+
+| Arm | Training data | Addition budget | Comparison goal |
+|---|---|---|---|
+| **DC0 — Course Only** | Course data only | 0 | A shared Baseline; E0 can be recycled only if the model, the split, and all training conditions are identical |
+| **DC1 — MLAAD Only** | Course Train + a verified subset from MLAAD | `N` Fake + matching `R` Real | The contribution of the MLAAD source under a fixed budget |
+| **DC2 — PhonemeDF Only** | Course Train + a verified subset from PhonemeDF | **The same** `N` Fake + **the same** matching `R` Real | The contribution of the PhonemeDF source under a fixed budget |
+| **DC3 — Both Sources** | Course Train + a mix of MLAAD and PhonemeDF | **The same N and R in total**, divided between the two datasets | A Complementarity check without increasing the number of external examples |
+
+`N` and `R`, the addition ratio, the division of Real sources, and the proportion between MLAAD and PhonemeDF in DC3 (for example 50:50 *as an example only*) will be determined after Gates and EDA **and before the results are evaluated**. Even if adding Real/Fake at a fixed ratio does not preserve the original Train ratio, the **final** ratio will be identical in DC1–DC3 because N/R are identical and the base Train Manifest is fixed **within the same protocol**. The number of independent source groups and the ratio between TTS and VC will be measured and reported alongside the number of files.
+
+#### 9.9.2 Fixed Budget versus Additive Budget
+
+**Fixed Budget — the primary and recommended configuration:** DC1, DC2, and DC3 receive the same N/R, the same Course Train and Test, the same Encoder/Classifier, and the same Hyperparameter Search and Augmentation policy; DC3 replaces part of the examples from one source with examples from the other source instead of adding to the total N/R. This is a comparison of **the mix of sources under the same external training budget**, and not a clean isolation of the effect of TTS versus VC.
+
+**Additive Budget — a possible descriptive extension only:** examining Course Train + all N/R from MLAAD + all N/R from PhonemeDF. In this case DC3-additive uses a larger quantity of examples compared with DC1 and DC2, and therefore the difference reflects **a source addition and a size addition together**. Such a result will not be considered separate evidence of Complementarity. It should not be carried out unless there is a justification and time after Fixed Budget; the primary DC3 will not be replaced with DC3-additive without a documented Contract change.
+
+#### 9.9.3 Controls, Split Integrity, and Evaluating Results
+
+1. **Admission Gates:** both datasets must pass G1–G7 (Section 9.2) before the experiment is defined as empirical. In particular, audio and derivative licensing, the availability of matching Real, system/source/speaker identifiers, and prevention of overlap with Course Test or a held-out generalization test must be verified.
+2. **Source associations:** every `original_recording_id`/`derivation_group_id` family, and in particular Real and TTS/VC/Codec versions derived from the same source, is kept on one side of the split. We will not use a Real that was chosen for Eval in order to balance another training arm. For MLAAD/M-AILABS and PhonemeDF/LibriSpeech we will separately check source and text matches, and will not settle for a different dataset name.
+3. **Comparison controls:** the same model, representation, Checkpoint, Pooling, evaluation units, threshold choice, Hyperparameter search budget, final Real/Fake ratio, and Augmentation policy. **The same clip-length, cropping, Sampling Rate, and signal-processing policy** will apply in all arms; equality in the number of files is not necessarily equality in audio duration, in the number of independent source groups, or in computational budget. We will record cumulative audio duration and the number of separate sources alongside N/R. Choosing Real from different sources, different languages, a different number of speakers, or variance in TTS/VC will be marked as **Confounding that was not isolated**. Quantitative matching alone does not resolve Domain differences.
+4. **Preventing Test Tuning:** the Holdout and the primary evaluation protocol are locked before training DC1–DC3. The choice of dosage/mix, Seeds, Generators, and Model Checkpoint is made on Train/Validation only, not according to the DC Test. When generalization to new systems is tested, those systems will not appear in any training arm.
+5. **Uncertainty:** Subsampling replications and Generator compositions as far as the dataset allows; we will present `ΔEER(DC1−DC0)`, `ΔEER(DC2−DC0)`, `ΔEER(DC3−DC1)`, and `ΔEER(DC3−DC2)` on the same clips, alongside spread, Real/Fake Recall, a Breakdown by Generator/Dataset, and sample sizes. When only a single Seed exists, we will present this as a limitation and not as proof of stability.
+
+**Evaluation contract — a distinction between P0 and P2:**
+
+- **DC under P0 (Internal Grouped Test):** if the base Train contains examples from both ASVspoof 5 and CodecFake, and each arm is tested on a protected Internal Test, this is *Dataset Contribution under Internal Held-Out Evaluation*. It is not a **full Cross-Dataset Holdout**, because the target sources are already represented in training.
+- **DC under P2 (Cross-Dataset with External Augmentation):** if the evaluation direction is, for example, ASVspoof 5 → CodecFake, the base Train includes **only** the permitted examples from ASVspoof 5. In every DC1–DC3, external data that passed Admission Gates are added, but **no example from CodecFake, derivative of the test source, or information from the Eval enters training/selection**. The experiment must be explicitly called *Cross-Dataset with External Augmentation*, and not *Train-on-Source-Only*. The same rule applies in the opposite direction.
+- **The definitions must not be mixed:** the protocol, target dataset, Train Base, and source units will appear in the Experiment Contract before the subsets are created. If an external dataset contains overlap with Eval, the overlaps will be removed or the experiment will be disqualified. Every comparison will be limited to the protocol in which it was measured.
+
+#### 9.9.4 How Will the Findings Be Interpreted?
+
+- **DC1/2 better than DC0:** a particular dataset addition is associated with an improvement under the conditions tested. It cannot be determined from the result alone whether the source is the amount of data, language, speaker, or diversity of Generators.
+- **DC3 better than DC1 and DC2 under Fixed Budget:** evidence that the mix of the two datasets is more beneficial than each of the additions alone under the allocation conditions tested; **this is not causal proof** that the beneficial component is specifically VC or that examples from the two datasets complement each other universally.
+- **DC3 similar or weaker:** no benefit was proven for the specific mix. It is possible that allocating a fixed N reduced per-Generator exposure, or that there is a difference in sources, and it should not be concluded that the datasets never complement each other.
+- **An improvement with a worsening in Real Recall:** one should not settle for overall EER; it must be reported whether the training expansion causes wrongful rejection of authentic speech, and especially from a source kept out of training.
+
+**Decision/Stop:** if it is not possible to produce a matching Real for each arm, to preserve non-overlap at the source level, or to keep identical N/R convincingly — the experiment should not be presented as a valid Fixed-Budget Complementarity. A limited descriptive pilot can be reported, with explicit inference boundaries, or it can be given up. There is no obligation to carry out DC0–DC3 in order to complete M0–M3 or Stage 1–3.
+
+#### 9.9.5 A Dedicated Experiment Contract
+
+Before running DC0–DC3 we will save: `experiment_family=dataset_complementarity`, `arm_id`, `base_train_manifest_hash`, `evaluation_protocol` (`P0` or `P2_external_augmented`), `held_out_target_dataset`, `rq3_base_model_config_hash`, `model_selection_evidence`, `external_dataset_version`, `n_fake_external`, `n_real_external`, `base_train_n_real`, `base_train_n_fake`, `final_train_class_ratio`, `audio_duration_policy`, `total_audio_seconds`, `mlaad_share`, `phonemedf_share`, `source_group_counts`, `generator_composition`, `matching_policy`, `validation_manifest_hash`, `test_manifest_hash`, `model_config_hash`, `shared_run_id_if_identical_to_E5`, `sampling_seed`, `primary_endpoint`, `secondary_metrics`, `licensing_evidence`, `overlap_audit`, `stop_rule`. If DC0 is entirely identical to E0 it is permitted to recycle it; if not — we will run it and identify it separately. **If E5 and DC3 are entirely identical** in `train_manifest`, in N/R, in the identity of the examples, mix, duration/cropping/Preprocessing, model/Checkpoint, Seeds, tuning, Validation, and Test — **the same run is recycled**, a shared `experiment_id` is referenced, and it is reported in different analytical contexts. It must not be counted as two independent replications. If one condition differs, these are different runs with separate contracts.
+
+### 9.10 Choosing the Base Model for the RQ3 Experiments and Managing Priorities
+
+**A binding rule:** if G1–G7 are passed and one proceeds to the E0–E5 or DC0–DC3 experiments, the `rq3_base_model` is chosen in advance **from the core experiments M0–M3**, on the basis of the Train/Validation of the core experiments only — **not** according to Test/LOSO/Cross-Dataset that are intended to verify RQ3, and not according to the results of RQ3 arms. A proposed operational default is M2 (Frozen wav2vec 2.0 + LR) after its feasibility has been checked; if another model is chosen, a rationale will be given that was determined before exposing RQ3 results. There is no obligation that the model chosen for the competition be identical to the RQ3 model.
+
+**Clarifying P2 — Target-Held-Out:** in Cross-Dataset experiments in which a target dataset is held out of training (including `P2_external_augmented`), the choice of `rq3_base_model`, the representation, the Hyperparameters, the training policy, and every Selection decision will be made **only from the Train/Validation of the permitted source dataset**, or by means of a configuration determined in advance without using the target dataset's performance. One must not use the results of core experiments in which the target dataset appeared in Validation or was used to choose an architecture, layer, Pooling, or parameters, for choosing a system that is presented as Target-Held-Out. Early exposure to the target that influenced the system's design will require an explicit classification of the evaluation as `target-informed` and not as an independent Target-Held-Out evaluation; this must not be corrected retrospectively merely by leaving the target clips out of Train. The rule applies to all the RQ3 arms and to both P2 directions.
+
+After the choice, the Encoder, Checkpoint, Layer/Pooling, Preprocessing, Classifier, Search Space and Budget, Loss/Weights, Threshold Rule, and Split Manifest are locked; **the classifier's weights themselves will be retrained in each arm on its Train**, using the same fitting protocol and Validation. Fixing the trained weights of E0 and then adding data without retraining is not a valid experiment for the contribution of training data, unless explicitly defined as such. Subsets, number of Samples, Seeds, and Mix Ratio will be locked in advance; a few replications that were defined before the run can be examined.
+
+**Order of priorities:** (1) Stage 1 and M0; (2) M1/M2 and M3; (3) P1/P2 and verified generalization evaluation; (4) Admission Gates and the MLAAD-tiny/PhonemeDF pilot; (5) E0–E5 if there is reasonable control; (6) DC0–DC3 as a secondary extension; (7) other extensions only afterwards. If resources or Metadata allow only one of the two RQ3 families, the experiment capable of answering the strongest question validly is chosen **in advance**, and the other is left as not carried out. It should not be concluded from this that the study failed.
 
 ## 10. Augmentation, Robustness, and Control Experiments
 
@@ -478,7 +541,7 @@ The available computer is a MacBook Pro with an M3 Pro; therefore we will docume
 | `representation`, `checkpoint_revision`, `preprocessing_fit_scope` | Feature config, Pretraining, Real-only or Real+Fake fit; for RQ2 also `representation_selection_scope` and evidence of locking without Fake-labelled selection |
 | `classifier`, `search_space`, `search_budget`, `seed` | Tuning policy and comparison budget |
 | `primary_endpoint`, `secondary_metrics`, `threshold_rule` | How we measure and at what threshold |
-| `contrast`, `interpretation_limit`, `stop_rule` | What was compared and what should not be concluded; for Contrast S also `n_fake_external`, `n_real_external`, `final_class_ratio`, `matching_policy`; for Contrast D the same N/R in both arms |
+| `contrast`, `interpretation_limit`, `stop_rule` | What was compared and what should not be concluded; for Contrast S also `base_train_n_real`, `base_train_n_fake`, `n_fake_external`, `n_real_external`, `final_train_class_ratio`, `matching_policy`; for Contrast D the same N/R in both arms; for DC also `evaluation_protocol`, `rq3_model_lock`, `shared_run_id` |
 | `git_sha`, `environment`, `compute_budget` | Code, run environment, and cost |
 | `result_status`, `deviations`, `audit_evidence` | Commitments checked and deviations |
 
@@ -528,14 +591,31 @@ Audio, `train.csv`, Test files, Embeddings, personal Metadata, labels, or lists 
 | 3 | M1 + M2: Representations comparison, a uniform tuning budget | The same Splits, EER Scores, and Model Contracts |
 | 4 | **M3 OC-Pure** and optionally OC-Supervised-Val | Real-only fit, Stop Rule, comparison against M2 |
 | 5 | P1 Strict/limited LOSO and P2 Cross-Dataset as determined in the protocol | Source derivatives/two Classes/no Test Tuning |
-| 6 | A conditional MLAAD/PhonemeDF pilot | G1–G7 PASS |
-| 7 | A conditional E0–E5 Size × Diversity | N/K and Generator compositions locked in advance |
+| 6 | A pilot of MLAAD-tiny as the first candidate and PhonemeDF, both conditional | G1–G7 PASS, including a check of tiny's composition and not an assumption about v11 |
+| 7 | Locking the RQ3 model (Section 9.10), and then a conditional E0–E5 Size × Diversity and a secondary, conditional DC0–DC3 | The model/protocol were chosen before RQ3 Test; class ratio according to the Train Manifest; E5/DC3 are not counted twice if identical |
 | 8 | Augmentation, WavLM, Fusion, or Pooling only if there is evidence and budget | Experiment Contract and a separate Validation |
 | 9 | Final Model Freeze, Prompt Log, Competition Inference | No training after the test is exposed; a valid CSV |
+| 10 | Presentation Readiness Gate | 10 minutes of presentation + 5 minutes of questions; both of us present and are able to explain all the experiments |
 
 Stages 6–8 are conditional; the execution of the committed Stage 1–3 must not be harmed in order to carry out data expansion. If M3 cannot be carried out for a proven methodological reason, RQ2 will be explicitly marked 'not tested'.
 
+### 13.5 Presentation Readiness Gate — The Final Presentation in Class
+
+In accordance with the requirements document, the presentation takes place in the last class: **10 minutes of presentation plus 5 minutes of questions**, and in a pair project **both partners present** and are responsible for explaining the entire work. We will not build a presentation before the results, but we will define an explicit Gate toward Stage 3:
+
+| Component | Duration recommended in the guidelines | Evidence to be presented |
+|---|---:|---|
+| The problem and the research question | One minute | The task, generalization risks, and RQ1/RQ2 (RQ3 if carried out) |
+| Literature review and EDA | 2 minutes | Only the insights that changed decisions, and the distribution/Shortcut in the data |
+| Experiment design | 2 minutes | P0/P1/P2, models, preventing Leakage, metrics |
+| Results and error analysis | 4 minutes | EER, Real/Fake Recall, OOD, uncertainty and limitations |
+| One practical conclusion | One minute | An evidence-based recommendation for whoever builds a real detector |
+
+**Transition Gate:** a presentation that can be delivered in 10 minutes, readable graphs, a single summarizing message that does not exceed the inference boundaries, and a clear division of speaking between the two partners. Both need to answer questions on the data source, model selection, the protocol, EER, and errors. The prompt documentation will be included in the submission appendix according to the course guidelines. If RQ3 was not carried out, it will be presented as an extension that was planned but not empirically proven — not as a contribution that has already been obtained.
+
 ## 14. Risk Register and Solutions in Advance
+
+The risks also include the new DC0–DC3 experiment: the identity of an external dataset may involve differences in language, Real source, Speaker Distribution, and TTS/VC. Therefore even under the same N/R, an improvement should not be attributed to complementary information alone without the controls and reservations in Section 9.9.
 
 | Risk | Effect | Warning sign | Response / Stop decision |
 |---|---|---|---|
@@ -544,6 +624,13 @@ Stages 6–8 are conditional; the execution of the committed Stage 1–3 must no
 | Real/Fake derivatives crossing a split | Leakage | The same `derivation_group_id` or a derivative relation on both sides | A strict Group split; disqualifying the experiment if there is no solution |
 | Real speech from a single dataset only | Shortcut | Source predicts label | Control/Real matching; changing the experiment and not only improving the Score |
 | Lack of matching external Real for MLAAD | Confounding | External Fake unique to a source | Postponing RQ3 or limiting interpretation |
+| An N/R or source gap between DC1–DC3 | Bias in the Complementarity experiment | A larger combined arm or Real from a different source | A Fixed Budget contract, control over source mix and Class Ratio; marking Additive separately |
+| A class ratio derived from the entire course dataset instead of from the locked Train | Size Effect bias | Using 920/600 also in P2 | Computing Base Ratio from `train_manifest` in every protocol; Report Final Ratio for each arm |
+| Cross-Dataset mistakenly identified as Train-on-Source-Only | An inaccurate claim about the protocol | An external DC added to Train | Reporting `Cross-Dataset with External Augmentation`, a target dataset outside every Train |
+| E5 and DC3 counted as two independent runs | Inflation of N experiments/repetitions | An identical Hash of Config, Seeds, Train/Test | A shared `experiment_id` and double references, not replications |
+| The RQ3 model chosen after external Test results | Selection Bias | Switching between M2/M3 according to DC/E Eval | Choosing and locking in advance from the core's Inner Validation |
+| MLAAD-tiny does not allow matching Meta/Real | An invalid expansion experiment | Missing IDs or conditions different from v11 | Stop at the pilot or choose another permitted subsample |
+| Late preparation for the presentation | Unfocused conclusions | A long presentation and lack of command of the protocol | Gate 13.5, a 10+5 rehearsal, and joint preparation |
 | PhonemeDF licensing not verified | Unauthorized use | UNKNOWN in G2 | Do not include examples in the experiment |
 | Train/Test mixing in Pretraining | Partial non-independence | An undocumented shared source | Provenance disclosure; do not claim complete independence |
 | Computational load | Delay in the course requirements | Slow Feature extraction/insufficient memory | Frozen features, pilot, Cache, canceling extensions |
@@ -566,30 +653,33 @@ Stages 6–8 are conditional; the execution of the committed Stage 1–3 must no
 5. All the models will be compared on the same verified splits and with a uniform Score direction; Trial/Model Selection will be carried out only by means of Inner Validation.
 6. Separation between training, Validation, Internal Test, and the competition Test; preventing Test erosion through repeated choices.
 7. AT-ADD is a methodological **Research Paper 10**; it is not Dataset 03 in the list of training datasets.
-8. MLAAD and PhonemeDF are Dataset candidates only, and subject to Gates.
+8. MLAAD and PhonemeDF are Dataset candidates only, and subject to Gates; **MLAAD-tiny is the initial pilot candidate** and its content must be verified, not by projecting v11 data onto it. The DC0–DC3 experiment is a conditional extension separate from E0–E5; there is no commitment to carry it out.
 9. There is no advance determination that One-Class/SSL/Augmentation/Ensemble are superior — these are hypotheses to test.
-10. The evaluation will separate In-Domain, Unseen System, Cross-Dataset, and Channel Shift.
+10. The evaluation will separate In-Domain, Unseen System, Cross-Dataset, and Channel Shift. The definition of DC under P2 will be **Cross-Dataset with External Augmentation**.
+11. The base class ratio for every RQ3 is derived from `train_manifest`; the RQ3 model is chosen and locked in advance according to Section 9.10.
+12. E5 and DC3 may share an identical `experiment_id`; we will not count the same run twice.
+13. Toward the end, a Presentation Readiness Gate will be activated, in accordance with the course requirements.
 
 ### 15.2 Decisions That Cannot Yet Be Fixed
 
 - The number of Folds and the split ratio; will be determined after an EDA of speakers and sources.
 - Whether LOSO is valid for the specific Generator identifiers in the course file.
 - Whether a full Speaker-Disjoint and also Source-Disjoint can be carried out for every experiment.
-- The licensing of the expansion, the overlap of datasets, and the matching of external Real.
-- The values of N and K, the ratio between TTS/VC, languages, and the number of Seeds in the RQ3 experiments.
+- The licensing of the expansion, the overlap of datasets, and the matching of external Real; the actual features of MLAAD-tiny and examining an alternative subsample if it is not suitable.
+- The values of N, R, and K, the ratio between TTS/VC, languages, and the number of Seeds in the RQ3 experiments; and in DC0–DC3 also the MLAAD/PhonemeDF mix, the Fixed Budget, Real matching, and source controls. The base class ratio and the definition of DC as P0 or P2 will be locked from the relevant Train Manifest; the RQ3 model will be chosen according to Section 9.10 before Test results.
 - The choice of checkpoint/layer/Pooling for the supervised M2 experiments, without affecting the representation locked in advance for the RQ2 comparison.
 - Whether there is sense in adding WavLM, AASIST-L, or Score Consistency.
 - A framework for optimizing runtime on Apple Silicon.
 
 ### 15.3 Explicit Conditions We Will Not Promise before Measurement
 
-There is here no EER of the course, no proof of generalization ability to a new Generator, no result of a Size/Diversity comparison, no declaration of full Speaker-Disjoint, and no confirmation that the licensing of every external dataset is valid. These will be completed by means of EDA, Gates, and experiments, or marked as inapplicable.
+There is here no EER of the course, no proof of generalization ability to a new Generator, no result of a Size/Diversity or Dataset Complementarity comparison, no declaration of full Speaker-Disjoint, and no confirmation that the licensing of every external dataset is valid. These will be completed by means of EDA, Gates, and experiments, or marked as inapplicable.
 
 ## 16. Expected Contributions and Reporting Boundaries
 
-At the end of the project we aspire to present: (1) a transparent Baseline and a real EER; (2) a comparison of representations with control over the classifier and the split; (3) a Binary/One-Class comparison if M3 is feasible; (4) at least one generalization test whose validity was proven against the Metadata; (5) a Real/Fake error breakdown; (6) positive and negative findings with uncertainty; (7) reproducible code and a final model in the competition format. If RQ3 meets the Gates, we will add an empirical contribution on the difference between **increasing the training volume** and **expanding the diversity of generation systems**; if not, we will document the reasons for non-feasibility and will not create a conclusion without control.
+At the end of the project we aspire to present: (1) a transparent Baseline and a real EER; (2) a comparison of representations with control over the classifier and the split; (3) a Binary/One-Class comparison if M3 is feasible; (4) at least one generalization test whose validity was proven against the Metadata; (5) a Real/Fake error breakdown; (6) positive and negative findings with uncertainty; (7) reproducible code and a final model in the competition format. If RQ3 meets the Gates, we will add an empirical contribution on the difference between **increasing the training volume** and **expanding the diversity of generation systems**, and to the extent feasible on the **Dataset Contribution & Complementarity** of MLAAD and PhonemeDF, while preserving the budget, the model protocol, and the distinction between P0 and P2; if not, we will document the reasons for non-feasibility and will not create a conclusion without control.
 
-**A summarizing principle:** success is not only the lowest EER on a single set. Research success is the ability to say which decision caused a change *up to the validity boundary the experiment allows*, which domains were tested, under what conditions the system fails, and how this can be reproduced.
+**A summarizing principle:** the DC0–DC3 addition makes it possible to test complementarity between sources, but does not replace E0–E5 and does not guarantee an improvement. Success is not only the lowest EER on a single set. Research success is the ability to say which decision caused a change *up to the validity boundary the experiment allows*, which domains were tested, under what conditions the system fails, and how this can be reproduced.
 
 ---
 
@@ -623,6 +713,13 @@ At the end of the project we aspire to present: (1) a transparent Baseline and a
 - [ ] For RQ2 the Checkpoint, layer, and Pooling were locked before using Fake labels for representation choice, and the supervised representation experiments of M2 were separated.
 - [ ] In OC-Pure `nu`/the `gamma` policy were set without Fake, and it was shown that the Real-only rule does not degenerate after threshold calibration.
 - [ ] In Contrast S `N_low/R_low` and `N_high/R_high` were set, the final Real:Fake ratio in each Train was documented, and the effect of Class Balance was checked; in Contrast D the same N and the same R were locked.
+- [ ] If one chooses to carry out DC0–DC3: G1–G7 were verified for both datasets, identical N/R were locked in DC1–DC3, the DC3 mix and source units, and the DC3 versus DC1/DC2 comparisons were defined in advance. The experiment remains optional.
+- [ ] The Real:Fake ratio of the **actual Train Manifest** was determined, and not from the 920/600 of the full course dataset.
+- [ ] It was explicitly recorded whether DC was carried out on P0 or on P2 with External Augmentation, and the entire target remained outside training.
+- [ ] The identity of the E5/DC3 runs and equality in Preprocessing/duration were checked, in order to prevent double counting of replications.
+- [ ] For the MLAAD-tiny candidate, the version, content, licensing, source/speaker, and matching Real were checked; if it did not meet the Gates, it was not approved for use.
+- [ ] The RQ3 model and Checkpoint were chosen and locked on the basis of core data/Validation before exposing the expansion results.
+- [ ] Toward Stage 3, a 10+5-minute Presentation Readiness Gate with both presenters was completed.
 
 **The planning completion rule:** the document fixes *the decision-making method*, not EDA results that have not been carried out. Identifiers, Folds, N/K values, external models, and diversity components will be documented only after an empirical check, and in any case before they are used for deciding on Test.
 
