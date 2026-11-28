@@ -1,5 +1,7 @@
 # Tools
 
+PDF/figure helpers are listed below. Scripts that built, audited and planned the research data are in [`data-prep/`](data-prep/README.md) (provenance and planning; mostly reference only).
+
 | Script | Purpose |
 |---|---|
 | `build_pdfs.py` | Builds PDFs from `*.he.md` (right-to-left) and `*.en.md` (left-to-right) with Chromium. Never edits the Markdown. |
