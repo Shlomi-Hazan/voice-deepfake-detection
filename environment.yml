@@ -1,0 +1,22 @@
+# One-command setup:  conda env create -f environment.yml && conda activate voice-deepfake
+# Versions are the ones used for the frozen M0 run (macOS arm64, Python 3.11.18).
+name: voice-deepfake
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==2.4.6
+      - pandas==3.1.1
+      - scipy==1.17.1
+      - scikit-learn==1.9.1
+      - librosa==0.11.0
+      - soundfile==0.14.0
+      - joblib==1.6.0
+      - matplotlib==3.11.2
+      - tqdm==4.70.1
+      - PyYAML==6.0.3
+      - ipykernel==7.4.0
+      - nbconvert==7.17.2
+      - nbformat==5.11.1
