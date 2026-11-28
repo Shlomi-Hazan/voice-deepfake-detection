@@ -1,13 +1,15 @@
 # Stage 1 - Review (week 4, 15%)
 
 ## Stage 1 submission files (three separate deliverables)
-| # | Deliverable | Format (approved with the instructor) | File | Status |
-|---|---|---|---|---|
-| 1 | Literature Review | 4 pages; page 4 contains References only | [`report/`](report/) - final file to be designated, see [`report/README.md`](report/README.md) | **Version pending confirmation** between two candidates |
-| 2 | EDA Report | 2 pages | [`eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf`](eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf) (DOCX alongside) | Ready |
-| 3 | Baseline Notebook | Separate Jupyter notebook with code, explanations and results | [`notebooks/stage1_m0_academic_baseline.ipynb`](notebooks/stage1_m0_academic_baseline.ipynb) | Ready (executed, verified) |
+| # | Deliverable | Format (approved by the instructor) | Official file |
+|---|---|---|---|
+| 1 | **Literature Review** | 4 pages; page 4 contains References only | [`report/Voice_Deepfake_Literature_Review_Stage1_Final_EN.pdf`](report/Voice_Deepfake_Literature_Review_Stage1_Final_EN.pdf) |
+| 2 | **EDA Summary** | 2 pages | [`eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf`](eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf) (DOCX alongside) |
+| 3 | **Academic Baseline Notebook** | Separate Jupyter notebook with code, explanations and verified M0 results | [`notebooks/stage1_m0_academic_baseline.ipynb`](notebooks/stage1_m0_academic_baseline.ipynb) |
 
-Everything else in this folder is supporting material or historical and is **not** a submission file: `eda/Voice_Deepfake_EDA_Full_EN.*` (8-page companion report), `notebooks/historical/`, `split-protocol/`, `results/`, and the other files in `report/`.
+The three deliverables are separate files.
+
+Everything else in this folder is supporting material or historical and is **not** a submission file: `eda/Voice_Deepfake_EDA_Full_EN.*` (8-page companion report), `notebooks/historical/`, `split-protocol/`, `results/`, and every other file in `report/` (Draft 1, Draft 2 and the internal integrated review).
 
 
 ## Current status (28 Nov 2026)
@@ -19,7 +21,7 @@ Everything else in this folder is supporting material or historical and is **not
 ## Contents
 | Path | What it is |
 |---|---|
-| `report/` | Literature review drafts (PDF) and the long internal integrated review (`literature-review.*`, Document A); see `report/README.md` for which file is which |
+| `report/` | **Official Literature Review PDF**, plus historical drafts and the long internal integrated review (Document A); see `report/README.md` |
 | `eda/` | Data review: EDA summary (2 pp) and full EDA report (8 pp), EN, PDF + DOCX (written before M0, see its README). `eda/tables/` holds the aggregate result tables behind the numbers (no per-clip data) |
 | `notebooks/stage1_m0_academic_baseline.ipynb` | **OFFICIAL Stage 1 baseline notebook** (M0), executed, Train + Validation only |
 | `notebooks/historical/` | Earlier notebooks kept for traceability only (see its README); not for submission |
