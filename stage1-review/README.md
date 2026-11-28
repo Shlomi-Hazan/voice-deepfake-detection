@@ -17,7 +17,7 @@ Stage 1 (15% of the course grade) asks for a literature review, a data review, a
 | # | Deliverable | Format (approved by the instructor) | Official file |
 |---|---|---|---|
 | 1 | **Literature Review** | 4 pages; page 4 contains References only | [`report/Voice_Deepfake_Literature_Review_Stage1_Final_EN.pdf`](report/Voice_Deepfake_Literature_Review_Stage1_Final_EN.pdf) |
-| 2 | **EDA Summary** | 2 pages | [`eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf`](eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf) (DOCX alongside) |
+| 2 | **EDA Summary** | 2 pages | [`eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf`](eda/Voice_Deepfake_EDA_Stage1_Summary_EN.pdf) (revised 28 Nov 2026) |
 | 3 | **Academic Baseline Notebook** | Jupyter notebook with code, explanations and results | [`notebooks/stage1_m0_academic_baseline.ipynb`](notebooks/stage1_m0_academic_baseline.ipynb) |
 
 Everything else in this folder is supporting or historical material (see section 8).
@@ -91,7 +91,7 @@ How to read these, the structure of the results file and the M-AILABS numbers: [
 | Folder | Contents | Start with |
 |---|---|---|
 | [`report/`](report/) | Official literature review; `drafts/` (historical drafts); `internal-review/` (extended Document A, EN + HE) | [`report/README.md`](report/README.md) |
-| [`eda/`](eda/) | EDA Summary (official, 2 pp) and Full report (8 pp, supporting), PDF + DOCX | [`eda/README.md`](eda/README.md) |
+| [`eda/`](eda/) | EDA Summary (official, 2 pp) and Full EDA report (13 pp, supporting), both PDF, updated 28 Nov 2026 | [`eda/README.md`](eda/README.md) |
 | [`eda/tables/`](eda/tables/) | The 16 aggregate EDA result tables | [`eda/tables/README.md`](eda/tables/README.md) |
 | [`eda/supporting/`](eda/supporting/) | Historical EDA analyses (synthesis, listening/spectrogram review) and two audit outputs; filtered for publication | [`eda/supporting/README.md`](eda/supporting/README.md) |
 | [`notebooks/`](notebooks/) | Official baseline notebook; `historical/` earlier notebooks (superseded) | [`notebooks/historical/README.md`](notebooks/historical/README.md) |
@@ -102,7 +102,7 @@ Related code outside this folder: shared EER, configuration and checks in [`../s
 
 **Not official submission files:** the Full EDA report, `report/drafts/`, `report/internal-review/`, `notebooks/historical/`, the split PDFs and everything under `results/`, `eda/tables/` and `eda/supporting/`.
 
-**Dated material:** documents written before 16 Nov 2026 (the EDA reports, `eda/supporting/`, the two split PDFs) describe the split as a *candidate* and M0 as pending. The current state is in `split-protocol/CURRENT_SPLIT_STATUS.md` and `results/m0/README.md`.
+**Dated material:** documents written before 16 Nov 2026 (`eda/supporting/`, the two split PDFs) describe the split as a *candidate* and M0 as pending. The current state is in `split-protocol/CURRENT_SPLIT_STATUS.md` and `results/m0/README.md`.
 
 ## 9. Reproducing the baseline
 
