@@ -3,9 +3,9 @@
 This folder holds the **aggregate** result tables (CSV) and summaries (JSON) produced by the Stage 1 exploratory data analysis (EDA). They are the numerical evidence behind the two EDA reports in the parent folder:
 
 - [`../Voice_Deepfake_EDA_Stage1_Summary_EN.pdf`](../Voice_Deepfake_EDA_Stage1_Summary_EN.pdf) - official 2-page EDA Summary (submission file)
-- [`../Voice_Deepfake_EDA_Full_EN.pdf`](../Voice_Deepfake_EDA_Full_EN.pdf) - 8-page companion report (supporting material)
+- [`../Voice_Deepfake_EDA_Full_EN.pdf`](../Voice_Deepfake_EDA_Full_EN.pdf) - 13-page expanded research report (supporting material)
 
-The numbers quoted in both reports were cross-checked against these files (dataset sizes, per-dataset RMS medians, active-energy percentages, QA flag counts, best single-feature AUC values, number of generators per dataset).
+Both reports were updated on 28 Nov 2026. The numbers quoted in the earlier (15 Nov 2026) versions of both reports were cross-checked against these files (dataset sizes, per-dataset RMS medians, active-energy percentages, QA flag counts, best single-feature AUC values, number of generators per dataset).
 
 ## What these tables describe
 
