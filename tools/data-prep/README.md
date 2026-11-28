@@ -11,7 +11,7 @@ Copies of the scripts that prepared the data, built the master manifest, ran the
 | [`eda/`](eda/) | Four EDA scripts: metadata, acoustic, confounding, listening/spectrograms | Executed (Stage 1); produced `stage1-review/eda/tables/` | this file |
 | [`validation/`](validation/) | Provenance and split-feasibility audits, the two frozen split scripts, and the **Stage 2 planning** scripts | Mixed: *Executed*, *Planning*, *Frozen: do not run*, *Historical* | [`validation/README.md`](validation/README.md) |
 
-Map from the original private-workspace locations to this repository: [`SCRIPT_MAP.md`](SCRIPT_MAP.md).
+Map from the original private-workspace locations to this repository: [`SCRIPT_MAP.md`](SCRIPT_MAP.md). Complete script inventory and decisions: [`SCRIPT_COVERAGE.md`](SCRIPT_COVERAGE.md). How the data was produced, what was deleted, and which steps are reproducible: [`PROVENANCE_SUMMARY.md`](PROVENANCE_SUMMARY.md).
 
 ## Common conventions and rules
 

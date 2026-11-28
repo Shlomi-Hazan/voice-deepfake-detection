@@ -1,5 +1,7 @@
 # Script map: private workspace to repository
 
+Full per-script inventory with decisions (72 scripts): [`SCRIPT_COVERAGE.md`](SCRIPT_COVERAGE.md). What the cleanup/migration logs recorded and the step-by-step reproducibility chain: [`PROVENANCE_SUMMARY.md`](PROVENANCE_SUMMARY.md).
+
 The private workspace (`Recordings/`) is the original home of these scripts. Docstrings inside the copies still use the original paths ("Run from Recordings: `_integration/scripts/...`"). Use this table to find the copy.
 
 | Original location (under `Recordings/`) | Repository location | Difference from the original |

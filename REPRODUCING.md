@@ -63,7 +63,7 @@ Expected last line: `RESULT: M0 REPRODUCED` (tolerance 1e-6 on every metric; mod
 | EER implementation and its unit tests | Reproducible without any data |
 | Data integrity (hashes of manifest, split CSVs, 1,260 Train/Validation clips) | Checkable with `check_data.py` (needs the data) |
 | EDA tables and reports (`stage1-review/eda/`) | **Not regenerated here.** Tables are committed as results; the scripts in `tools/data-prep/` document how they were produced but need per-clip files that are not in this repository |
-| Building the 4-second crops, the master manifest, the split | **Not reproducible** from this repository: the original dataset archives were deleted after sampling; the artifacts are distributed as a frozen, hash-pinned data package |
+| Building the 4-second crops, the master manifest, the split | **Not reproducible** from this repository (step-by-step status in [`tools/data-prep/PROVENANCE_SUMMARY.md`](tools/data-prep/PROVENANCE_SUMMARY.md)): the original dataset archives were deleted after sampling; the artifacts are distributed as a frozen, hash-pinned data package |
 | Internal Test evaluation | **Not part of Stage 1** and deliberately not implemented; the Test split must not be used for model selection |
 | Literature review | Documents only |
 
