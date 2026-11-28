@@ -98,7 +98,7 @@ How to read these, the structure of the results file and the M-AILABS numbers: [
 | [`split-protocol/`](split-protocol/) | Frozen split contract and split documentation | [`split-protocol/CURRENT_SPLIT_STATUS.md`](split-protocol/CURRENT_SPLIT_STATUS.md) |
 | [`results/m0/`](results/m0/) | Reference Validation metrics (`validation_metrics.json`) | [`results/m0/README.md`](results/m0/README.md) |
 
-Related code outside this folder: shared EER, configuration and checks in [`../stage3-results/src/`](../stage3-results/src/); unit tests in [`../stage3-results/tests/`](../stage3-results/tests/); data-preparation and audit scripts (provenance only) in [`../tools/data-prep/`](../tools/data-prep/) Stage 2 design documents: [`../stage2-design/`](../stage2-design/).
+Related code outside this folder: shared EER, configuration and checks in [`../stage3-results/src/`](../stage3-results/src/); unit tests in [`../stage3-results/tests/`](../stage3-results/tests/); data-preparation and audit scripts (provenance only) in [`../tools/data-prep/`](../tools/data-prep/), which also holds the read-only **Stage 2 protocol-planning** scripts ([`validation/README.md`](../tools/data-prep/validation/README.md)). Stage 2 design documents: [`../stage2-design/`](../stage2-design/).
 
 **Not official submission files:** the Full EDA report, `report/drafts/`, `report/internal-review/`, `notebooks/historical/`, the split PDFs and everything under `results/`, `eda/tables/` and `eda/supporting/`.
 
