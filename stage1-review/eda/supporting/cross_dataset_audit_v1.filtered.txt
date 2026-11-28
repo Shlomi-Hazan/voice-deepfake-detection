@@ -1,0 +1,46 @@
+# FILTERED PUBLIC COPY of the read-only cross-dataset audit output (2026-11-15). The two absolute local paths were replaced by <DATA_DIR>; all other lines are verbatim.
+# Produced by tools/data-prep/validation/audit_voice_cross_dataset_v1.py. Metadata audit only; absence of overlap here is NOT proof of independence.
+
+=== CROSS-DATASET LEAKAGE / CONFOUND AUDIT (READ-ONLY) ===
+Root: <DATA_DIR>
+Manifest: <DATA_DIR>/_integration/manifests/master_manifest_v1.csv
+SHA-256: 314079bac7c1c4125711fe6d887fe728931bad98cb19ddcc402f876c3ac589cb
+Rows: 3310
+
+=== DATASET × LABEL ===
+ASVspoof5    n= 600 bonafide= 300 spoof= 300 speaker_ids=466 speaker_missing=  0 qa_flagged_rows=  0
+CodecFake    n= 600 bonafide= 300 spoof= 300 speaker_ids= 97 speaker_missing=  0 qa_flagged_rows=  0
+M-AILABS     n= 320 bonafide= 320 spoof=   0 speaker_ids=  4 speaker_missing=  0 qa_flagged_rows= 15
+MLAAD-tiny   n= 790 bonafide= 395 spoof= 395 speaker_ids=  0 speaker_missing=790 qa_flagged_rows=106
+PhonemeDF    n=1000 bonafide= 200 spoof= 800 speaker_ids= 23 speaker_missing=  0 qa_flagged_rows=127
+
+=== INTERNAL GROUP RELATIONSHIPS ===
+ASVspoof5    source_groups= 600 size_distribution={1: 600} mixed_label_groups=0
+CodecFake    source_groups= 300 size_distribution={2: 300} mixed_label_groups=300
+M-AILABS     source_groups= 320 size_distribution={1: 320} mixed_label_groups=0
+MLAAD-tiny   source_groups= 395 size_distribution={2: 395} mixed_label_groups=395
+PhonemeDF    source_groups= 200 size_distribution={5: 200} mixed_label_groups=200
+
+=== CROSS-DATASET METADATA EVIDENCE ===
+Source SHA refers to original full audio where known. A match is strong evidence of shared original bytes; absence is NOT proof of source independence.
+
+Exact source_sha256: 0 key(s) shared between datasets
+
+Exact cropped audio_sha256: 0 key(s) shared between datasets
+Speaker IDs are local to datasets; direct matches between namespaces are candidates only, not verified identity.
+
+Exact unnamespaced speaker_id (weak evidence): 0 key(s) shared between datasets
+
+Exact unnamespaced source_id (weak evidence): 0 key(s) shared between datasets
+
+Exact processed WAV basename (weak evidence): 0 key(s) shared between datasets
+
+=== MODEL-EVALUATION WARNINGS ===
+1. M-AILABS supplies only bonafide recordings: dataset-origin shortcuts can inflate metrics.
+2. MLAAD-tiny has no verified speaker_id for 790 rows: speaker-disjoint split cannot be certified from this manifest.
+3. ASVspoof5, CodecFake, MLAAD-tiny, PhonemeDF contain within-source groups; source_group_id must not cross train/val/test.
+4. Cross-dataset speaker ID mismatch cannot rule out identical human speakers. Additional provenance/audio similarity checks are required.
+5. Overlaps of source SHA and crop SHA are sufficient for concern when found, but their absence does not eliminate near-duplicates.
+
+Status: METADATA_AUDIT_COMPLETE (not proof of no leakage)
+No files created, changed or removed.
