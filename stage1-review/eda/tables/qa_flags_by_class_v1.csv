@@ -1,0 +1,10 @@
+dataset,label,n,flagged,flagged_pct
+ASVspoof5,bonafide,300,0,0.0
+ASVspoof5,spoof,300,0,0.0
+CodecFake,bonafide,300,0,0.0
+CodecFake,spoof,300,0,0.0
+M-AILABS,bonafide,320,15,4.69
+MLAAD-tiny,bonafide,395,53,13.42
+MLAAD-tiny,spoof,395,53,13.42
+PhonemeDF,bonafide,200,35,17.5
+PhonemeDF,spoof,800,92,11.5

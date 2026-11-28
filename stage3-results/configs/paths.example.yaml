@@ -1,0 +1,12 @@
+# Copy to paths.local.yaml (git-ignored) OR use environment variables of the same names.
+# Environment variables take precedence over this file.
+
+# Folder that contains ASVspoof5/, CodecFake/, M-AILABS/, MLAAD-tiny/, PhonemeDF/, _integration/
+DATA_DIR: /absolute/path/to/Recordings
+
+# Optional: folder with train.csv / validation.csv (default: DATA_DIR/_integration/experiments/stage1_m0/splits)
+# SPLITS_DIR: /absolute/path/to/splits
+
+# Optional: where results are written (default: stage1-review/results/_local, git-ignored).
+# Must NOT be inside DATA_DIR.
+# OUTPUT_DIR: /absolute/path/to/output

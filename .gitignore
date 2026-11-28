@@ -31,3 +31,36 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# --- Added for Stage 1 migration: keep per-clip data, models and local config out of the public repo ---
+# Other audio formats
+*.ogg
+*.m4a
+*.opus
+*.aac
+# Per-clip / tabular data: ignored everywhere EXCEPT aggregate EDA tables (allow-listed below)
+*.csv
+*.tsv
+*.parquet
+!stage1-review/eda/tables/*.csv
+# Serialized models, caches, archives
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+.cache/
+# Backups / editor leftovers
+*.bak
+*.backup
+*.swp
+*.swo
+# Local outputs and local configuration (never committed)
+stage1-review/results/_local/
+results_local/
+stage3-results/configs/*.local.yaml
+.env.*
+!.env.example

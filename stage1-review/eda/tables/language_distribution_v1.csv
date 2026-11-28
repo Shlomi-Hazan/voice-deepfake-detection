@@ -1,0 +1,13 @@
+dataset,label,language,count
+ASVspoof5,bonafide,,300
+ASVspoof5,spoof,,300
+CodecFake,bonafide,,300
+CodecFake,spoof,,300
+M-AILABS,bonafide,en_UK,80
+M-AILABS,bonafide,en_US,240
+MLAAD-tiny,bonafide,de,75
+MLAAD-tiny,bonafide,en,320
+MLAAD-tiny,spoof,de,75
+MLAAD-tiny,spoof,en,320
+PhonemeDF,bonafide,en,200
+PhonemeDF,spoof,en,800

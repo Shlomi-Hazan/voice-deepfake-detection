@@ -1,0 +1,6 @@
+dataset,role,real,fake,total,source_groups,known_speaker_ids,missing_speaker_rows,all_speaker_ids_present,generator_count_spoof,source_only_components,source_only_max_files,source_only_mixed_components,source_plus_speaker_components_candidate,source_plus_speaker_max_files_candidate,source_plus_speaker_max_fraction_candidate,source_plus_speaker_real_only_components_candidate,source_plus_speaker_fake_only_components_candidate,source_plus_speaker_mixed_components_candidate,speaker_disjoint_claim
+ASVspoof5,course,300,300,600,600,466,0,True,8,600,1,0,466,2,0.0033,166,166,134,POTENTIALLY_FEASIBLE_NEEDS_PROVENANCE
+CodecFake,course,300,300,600,300,97,0,True,3,300,2,300,97,20,0.0333,0,0,97,POTENTIALLY_FEASIBLE_NEEDS_PROVENANCE
+M-AILABS,course,320,0,320,320,4,0,True,0,320,1,0,4,80,0.25,4,0,0,POTENTIALLY_FEASIBLE_NEEDS_PROVENANCE
+MLAAD-tiny,external_conditional,395,395,790,395,0,790,False,69,395,2,395,395,2,0.0025,0,0,395,UNVERIFIED
+PhonemeDF,external_conditional,200,800,1000,200,23,0,True,4,200,5,200,23,50,0.05,0,0,23,POTENTIALLY_FEASIBLE_NEEDS_PROVENANCE
