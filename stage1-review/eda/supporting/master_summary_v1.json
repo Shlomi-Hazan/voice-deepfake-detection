@@ -1,0 +1,54 @@
+{
+  "status": "PASS_MASTER_VALIDATION",
+  "recordings": 3310,
+  "bonafide": 1515,
+  "spoof": 1795,
+  "class_encoding": {
+    "bonafide": 0,
+    "spoof": 1
+  },
+  "sample_rate": 16000,
+  "channels": 1,
+  "bit_depth": 16,
+  "samples_per_file": 64000,
+  "manifest_sha256_by_dataset": {
+    "ASVspoof5": "8dc48512bc963d7d1dd7e71fafc788503fd08121631e783955fe2620a0e5e456",
+    "CodecFake": "541f67c3411f1a0999b00b0009cbacd6be89c46f4fce3b0eca314c919231e72c",
+    "M-AILABS": "2844f6d3d27432baababed6584dd5bb1613f22bb57bbc168dc675bcec4e4edab",
+    "MLAAD-tiny": "e3910bbd584a446c731483efb042e886063554eb6bbac8be81b9c10f00373fd7",
+    "PhonemeDF": "8b0e6ddc224b78b6c1d600fc02c9bd66073cd5b8a30381ff48ab09325cbab367"
+  },
+  "counts_by_dataset_label": {
+    "ASVspoof5": {
+      "bonafide": 300,
+      "spoof": 300
+    },
+    "CodecFake": {
+      "bonafide": 300,
+      "spoof": 300
+    },
+    "M-AILABS": {
+      "bonafide": 320
+    },
+    "MLAAD-tiny": {
+      "bonafide": 395,
+      "spoof": 395
+    },
+    "PhonemeDF": {
+      "bonafide": 200,
+      "spoof": 800
+    }
+  },
+  "audio_duplicate_sha_groups": [],
+  "duplicate_label_conflict_groups": [],
+  "warnings": [
+    "Within-dataset source grouping enforced for CodecFake, MLAAD and PhonemeDF. Speaker/source leakage across datasets has NOT yet been ruled out.",
+    "Independent-center clips belonging to one source are not necessarily waveform aligned.",
+    "M-AILABS is real-only; dataset-origin confounding must be considered in evaluation.",
+    "QA flags are preserved where present, not harmonized across datasets.",
+    "PhonemeDF three excessive-silence center crops retained for sensitivity analyses.",
+    "MLAAD speaker_id intentionally left blank rather than inferred without verification.",
+    "ASVspoof5 per-row source grouping is not a guarantee of speaker-disjoint splitting; use speaker_group_id where available."
+  ],
+  "master_manifest_sha256": "314079bac7c1c4125711fe6d887fe728931bad98cb19ddcc402f876c3ac589cb"
+}

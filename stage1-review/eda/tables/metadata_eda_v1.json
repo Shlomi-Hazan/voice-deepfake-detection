@@ -880,172 +880,172 @@
   "top_10_speakers_per_dataset": [
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_4485",
+      "speaker_rank": 1,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2968",
+      "speaker_rank": 2,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2050",
+      "speaker_rank": 3,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_0546",
+      "speaker_rank": 4,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2736",
+      "speaker_rank": 5,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2345",
+      "speaker_rank": 6,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2561",
+      "speaker_rank": 7,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_4236",
+      "speaker_rank": 8,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_2809",
+      "speaker_rank": 9,
       "n": 2
     },
     {
       "dataset": "ASVspoof5",
-      "speaker_group_id": "ASVspoof5:D_5457",
+      "speaker_rank": 10,
       "n": 2
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p341",
+      "speaker_rank": 1,
       "n": 20
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p301",
+      "speaker_rank": 2,
       "n": 20
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p306",
+      "speaker_rank": 3,
       "n": 16
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p303",
+      "speaker_rank": 4,
       "n": 16
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p265",
+      "speaker_rank": 5,
       "n": 16
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p256",
+      "speaker_rank": 6,
       "n": 14
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p307",
+      "speaker_rank": 7,
       "n": 14
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p252",
+      "speaker_rank": 8,
       "n": 14
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p237",
+      "speaker_rank": 9,
       "n": 12
     },
     {
       "dataset": "CodecFake",
-      "speaker_group_id": "CodecFake:p330",
+      "speaker_rank": 10,
       "n": 12
     },
     {
       "dataset": "M-AILABS",
-      "speaker_group_id": "M-AILABS:elizabeth_klett",
+      "speaker_rank": 1,
       "n": 80
     },
     {
       "dataset": "M-AILABS",
-      "speaker_group_id": "M-AILABS:elliot_miller",
+      "speaker_rank": 2,
       "n": 80
     },
     {
       "dataset": "M-AILABS",
-      "speaker_group_id": "M-AILABS:judy_bieber",
+      "speaker_rank": 3,
       "n": 80
     },
     {
       "dataset": "M-AILABS",
-      "speaker_group_id": "M-AILABS:mary_ann",
+      "speaker_rank": 4,
       "n": 80
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:103",
+      "speaker_rank": 1,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1263",
+      "speaker_rank": 2,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1553",
+      "speaker_rank": 3,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1355",
+      "speaker_rank": 4,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1081",
+      "speaker_rank": 5,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1447",
+      "speaker_rank": 6,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1088",
+      "speaker_rank": 7,
       "n": 50
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1098",
+      "speaker_rank": 8,
       "n": 45
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1363",
+      "speaker_rank": 9,
       "n": 45
     },
     {
       "dataset": "PhonemeDF",
-      "speaker_group_id": "PhonemeDF:1455",
+      "speaker_rank": 10,
       "n": 45
     }
   ],
@@ -1057,5 +1057,6 @@
     "Source-group IDs must remain unsplit; speaker-disjoint evaluation needs additional provenance checks.",
     "Missing language/generator values are unknown, not inferred.",
     "PhonemeDF uses independent center cuts and retains three manually reported excessive-silence excerpts."
-  ]
+  ],
+  "public_copy_note": "Public copy: in 'top_10_speakers_per_dataset' the speaker_group_id values were replaced by a per-dataset rank ('speaker_rank'); dataset and n are unchanged. All other fields are identical to the private research copy."
 }

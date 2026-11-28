@@ -6,7 +6,7 @@ Instructions for Claude Code working in this repository. Read this file fully at
 
 Course project for **Advanced Topics in Machine Learning (HIT)**, worth 80% of the course grade. We build a detector for synthetic speech and study **generalization**: does it still work when the spoofing method was never seen in training? This is the gap between empirical risk and true risk, the theme of lesson 1.
 
-- Authors (full, equal partners): **Shlomi Hazan** (`Shlomi-Hazan`) and **Mayan Adler** (`MayanMAdler`).
+- Authors (full, equal partners): **Shlomi Hazan** (`Shlomi-Hazan`) and **Maayan Adler** (`MayanMAdler`).
 - This repository is **PUBLIC**. Everything committed is visible to everyone. See section 3.
 - Primary metric: **EER** (Equal Error Rate). Random guessing is about 50%. Lower is better.
 - Methodology outweighs the headline number. A modest EER with a correct protocol and strong analysis beats a low EER with a flawed split. Never trade correctness for a better-looking number.
@@ -40,7 +40,7 @@ These are never overridden by convenience. If a task seems to require breaking o
 6. **No force push, no history rewriting** (`--force`, `reset --hard` on shared history, `rebase` of pushed commits, `filter-repo`). If history needs fixing, explain and ask.
 7. **Commit identity.** GitHub blocks pushes that expose a private email. Use the noreply address, configured per repo (no `--global`):
    - Shlomi: `Shlomi Hazan <244201038+Shlomi-Hazan@users.noreply.github.com>`
-   - Mayan: her own `<id>+MayanMAdler@users.noreply.github.com` (found in her GitHub email settings)
+   - Maayan: her own `<id>+MayanMAdler@users.noreply.github.com` (found in her GitHub email settings)
    - Before the first commit in a session run `git config user.email` and verify. Never put a personal email in a commit.
 8. **AI attribution stays.** The `Co-Authored-By: Claude` trailer is honest documentation, since the course allows AI tools with documentation. Do not strip it.
 9. **Always show `git status` (and `git diff --stat` when relevant) before committing.** Call out anything under `data/`, `docs/`, or any large or binary file.
@@ -128,6 +128,8 @@ Stage 2 must contain: research question and hypotheses, at least two approaches 
 
 `train.csv` has a label, dataset, speaker and spoofing system per clip. **Read the real header first and do not assume column names.**
 
+*Factual note (added 2026-11-28):* the clips used in Stage 1 are 4-second centre crops prepared by the team from the source datasets (provenance scripts: `tools/data-prep/`; hash-pinned master manifest of 3,310 clips including MLAAD-tiny and PhonemeDF, of which 1,520 are the course core listed above). The Stage 1 code reads the team's private manifest and split files via `DATA_DIR`, not the course `train.csv`. See `stage1-review/README.md`.
+
 **Split rules:**
 
 - **Never split randomly by clip.** The same speaker must never appear in both train and validation. Use grouped splits (`GroupKFold` / `StratifiedGroupKFold` on speaker). A split that mixes speakers gives optimistic numbers that only show up on competition day.
@@ -153,6 +155,7 @@ Stage 2 must contain: research question and hypotheses, at least two approaches 
 **Model plan (to be finalized in stage 2):**
 
 - Baseline: MFCC + logistic regression, measured with the same protocol as everything else.
+  *Status (added 2026-11-28):* M0 (20 MFCC mean+std, StandardScaler, logistic regression) was trained on the frozen P0 Train split and evaluated on P0 Validation only: EER 30.00%, ROC-AUC 0.7982; the Internal Test split has not been opened. Details: `stage1-review/results/m0/README.md`.
 - At least two further approaches, e.g. alternative handcrafted features (LFCC / CQCC), self-supervised embeddings (wav2vec 2.0 / WavLM) with a light classifier, an AASIST-style model, augmentation, one-class approaches. Pick based on the stage 2 hypotheses.
 - Ablations for every added component.
 - **Honest reporting:** report all runs that were part of the comparison, including negative results. No cherry-picking seeds or folds, and no tuning against the test clips.
@@ -204,8 +207,10 @@ Every external paper, code base and pretrained model must be cited in the report
 
 - [ ] Exact competition submission header order (`id,score` vs `score,id`)
 - [ ] Competition submission deadline and test release date
-- [ ] Mayan accepts the GitHub invitation and sets her noreply email
+- [ ] Maayan accepts the GitHub invitation and sets her noreply email
 - [ ] Full titles, authors and links for papers 06, 07, 08, then rename folders
+- [x] Stage 1 baseline M0 implemented and evaluated on P0 Validation (EER 30.00%); Stage 1 deliverables merged to `main` (PR #1). Internal Test unopened.
+- [ ] Stage 2: choose and write the evaluation protocol (P1/P2) before looking at any further model results; see `tools/data-prep/validation/README.md` for the planning diagnostics
 - [x] `tools/build_pdfs.py` added and verified on a Hebrew sample (verified on a Hebrew sample on Shlomi's machine, Nov 1 2026)
 - [ ] Decide whether to keep the repo public until the end of the course (confirm with the instructor)
 - [ ] ChatGPT corrections pending for 01 ASVspoof 5, section 3.2: typo 'מהמאגרי' should be 'מהמאגרים'

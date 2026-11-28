@@ -15,7 +15,7 @@ Can a system detect synthetic speech even when the spoofing method was never see
 | `stage2-design/` | Stage 2: experiment design |
 | `stage3-results/` | Shared code (`src/`: EER, config, data checks), unit tests, configs; Stage 3 report and competition file |
 | `prompts/` | Log of AI prompts (required for submission) |
-| `tools/` | Helper scripts (PDF build, figures) and `data-prep/` (EDA / manifest / split-audit scripts, provenance only) |
+| `tools/` | Helper scripts (PDF build, figures) and `data-prep/`: EDA, manifest and split-audit scripts, read-only Stage 2 protocol-planning scripts, and historical dataset-preparation scripts (provenance; [`tools/data-prep/README.md`](tools/data-prep/README.md)) |
 | `data/` | Local only, git-ignored course data |
 | `docs/` | Course brief |
 
