@@ -1,0 +1,6 @@
+dataset,crop_policy,count
+ASVspoof5,independent_center,600
+CodecFake,paired_center,600
+M-AILABS,independent_center,320
+MLAAD-tiny,independent_center,790
+PhonemeDF,independent_center,1000

@@ -1,0 +1,52 @@
+{
+  "schema_version": "course_provenance_diagnostic_v1",
+  "master_sha256": "314079bac7c1c4125711fe6d887fe728931bad98cb19ddcc402f876c3ac589cb",
+  "course_total": 1520,
+  "scope": "course-first; external candidate signals inspected only",
+  "course_dataset_summaries": [
+    {
+      "dataset": "ASVspoof5",
+      "clips": 600,
+      "source_groups": 600,
+      "speaker_ids": 466,
+      "missing_speaker_rows": 0,
+      "mixed_label_source_groups": 0,
+      "mixed_label_speaker_ids": 134,
+      "largest_source_group": 1,
+      "largest_speaker_group": 2
+    },
+    {
+      "dataset": "CodecFake",
+      "clips": 600,
+      "source_groups": 300,
+      "speaker_ids": 97,
+      "missing_speaker_rows": 0,
+      "mixed_label_source_groups": 300,
+      "mixed_label_speaker_ids": 97,
+      "largest_source_group": 2,
+      "largest_speaker_group": 20
+    },
+    {
+      "dataset": "M-AILABS",
+      "clips": 320,
+      "source_groups": 320,
+      "speaker_ids": 4,
+      "missing_speaker_rows": 0,
+      "mixed_label_source_groups": 0,
+      "mixed_label_speaker_ids": 0,
+      "largest_source_group": 1,
+      "largest_speaker_group": 80
+    }
+  ],
+  "cross_dataset_shared_exact_source_sha": [],
+  "cross_dataset_same_speaker_strings": [],
+  "cross_dataset_same_audio_basenames": [],
+  "limitations": [
+    "Speaker strings are namespaced/opaque and equality does not prove identity",
+    "Different SHA or basename does not prove independence",
+    "Long-recording ancestry, acoustic near-duplicates, true cross-dataset identities require separate evidence",
+    "No source-disjoint or speaker-disjoint split approved",
+    "No experiment protocol locked",
+    "External G1-G7 gates unverified"
+  ]
+}

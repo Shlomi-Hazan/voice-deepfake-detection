@@ -1,0 +1,6 @@
+dataset,n,bonafide,spoof,spoof_pct,unique_source_groups,group_size_distribution,known_speaker_ids,missing_speaker_rows,qa_flagged_rows,qa_flagged_pct,manual_excess_silence_rows
+ASVspoof5,600,300,300,50.0,600,{1: 600},466,0,0,0.0,0
+CodecFake,600,300,300,50.0,300,{2: 300},97,0,0,0.0,0
+M-AILABS,320,320,0,0.0,320,{1: 320},4,0,15,4.69,0
+MLAAD-tiny,790,395,395,50.0,395,{2: 395},0,790,106,13.42,0
+PhonemeDF,1000,200,800,80.0,200,{5: 200},23,0,127,12.7,3

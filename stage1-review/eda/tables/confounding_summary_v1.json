@@ -1,0 +1,47 @@
+{
+  "status": "PASS_CONFOUNDING_DESCRIPTIVE",
+  "master_sha256": "314079bac7c1c4125711fe6d887fe728931bad98cb19ddcc402f876c3ac589cb",
+  "acoustic_sha256": "4f49f5e2345328c2c807c1152f54ba8806ca47183da9c5ee50c10e98f294647e",
+  "rows": 3310,
+  "features": [
+    "rms",
+    "peak",
+    "crest_factor_db",
+    "near_full_pct",
+    "zero_sample_pct",
+    "active_energy_pct",
+    "longest_low_energy_s",
+    "window_rms_mean",
+    "window_rms_std"
+  ],
+  "dataset_counts": {
+    "ASVspoof5": {
+      "bonafide": 300,
+      "spoof": 300
+    },
+    "CodecFake": {
+      "bonafide": 300,
+      "spoof": 300
+    },
+    "M-AILABS": {
+      "bonafide": 320
+    },
+    "MLAAD-tiny": {
+      "bonafide": 395,
+      "spoof": 395
+    },
+    "PhonemeDF": {
+      "bonafide": 200,
+      "spoof": 800
+    }
+  },
+  "important_limitations": [
+    "Exploratory in-sample univariate AUC is NOT model performance, nor a train/test estimate.",
+    "No predictions, thresholds, or classifiers have been fitted.",
+    "Observations sharing source_group_id are dependent; AUC does not account for this dependence.",
+    "Only within-dataset AUC computed; M-AILABS is Real-only and cannot be evaluated for this statistic.",
+    "Within-source differences average fake variants before comparing to the one Real recording.",
+    "Energy activity is not VAD or phonetic alignment.",
+    "No claim that an observed difference is causally due to synthetic generation."
+  ]
+}

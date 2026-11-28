@@ -1,0 +1,1061 @@
+{
+  "status": "PASS_METADATA_EDA",
+  "scope": "metadata_only",
+  "master_manifest_sha256": "314079bac7c1c4125711fe6d887fe728931bad98cb19ddcc402f876c3ac589cb",
+  "total": 3310,
+  "labels": {
+    "bonafide": 1515,
+    "spoof": 1795
+  },
+  "dataset_summary": [
+    {
+      "dataset": "ASVspoof5",
+      "n": 600,
+      "bonafide": 300,
+      "spoof": 300,
+      "spoof_pct": 50.0,
+      "unique_source_groups": 600,
+      "group_size_distribution": {
+        "1": 600
+      },
+      "known_speaker_ids": 466,
+      "missing_speaker_rows": 0,
+      "qa_flagged_rows": 0,
+      "qa_flagged_pct": 0.0,
+      "manual_excess_silence_rows": 0
+    },
+    {
+      "dataset": "CodecFake",
+      "n": 600,
+      "bonafide": 300,
+      "spoof": 300,
+      "spoof_pct": 50.0,
+      "unique_source_groups": 300,
+      "group_size_distribution": {
+        "2": 300
+      },
+      "known_speaker_ids": 97,
+      "missing_speaker_rows": 0,
+      "qa_flagged_rows": 0,
+      "qa_flagged_pct": 0.0,
+      "manual_excess_silence_rows": 0
+    },
+    {
+      "dataset": "M-AILABS",
+      "n": 320,
+      "bonafide": 320,
+      "spoof": 0,
+      "spoof_pct": 0.0,
+      "unique_source_groups": 320,
+      "group_size_distribution": {
+        "1": 320
+      },
+      "known_speaker_ids": 4,
+      "missing_speaker_rows": 0,
+      "qa_flagged_rows": 15,
+      "qa_flagged_pct": 4.69,
+      "manual_excess_silence_rows": 0
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "n": 790,
+      "bonafide": 395,
+      "spoof": 395,
+      "spoof_pct": 50.0,
+      "unique_source_groups": 395,
+      "group_size_distribution": {
+        "2": 395
+      },
+      "known_speaker_ids": 0,
+      "missing_speaker_rows": 790,
+      "qa_flagged_rows": 106,
+      "qa_flagged_pct": 13.42,
+      "manual_excess_silence_rows": 0
+    },
+    {
+      "dataset": "PhonemeDF",
+      "n": 1000,
+      "bonafide": 200,
+      "spoof": 800,
+      "spoof_pct": 80.0,
+      "unique_source_groups": 200,
+      "group_size_distribution": {
+        "5": 200
+      },
+      "known_speaker_ids": 23,
+      "missing_speaker_rows": 0,
+      "qa_flagged_rows": 127,
+      "qa_flagged_pct": 12.7,
+      "manual_excess_silence_rows": 3
+    }
+  ],
+  "generator_distribution": [
+    {
+      "dataset": "ASVspoof5",
+      "label": "bonafide",
+      "generator_or_attack": "bonafide",
+      "count": 300
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A09",
+      "count": 38
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A10",
+      "count": 38
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A11",
+      "count": 38
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A12",
+      "count": 38
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A13",
+      "count": 37
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A14",
+      "count": 37
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A15",
+      "count": 37
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "generator_or_attack": "A16",
+      "count": 37
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "bonafide",
+      "generator_or_attack": "bonafide",
+      "count": 300
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "spoof",
+      "generator_or_attack": "dac",
+      "count": 100
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "spoof",
+      "generator_or_attack": "funcodec",
+      "count": 100
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "spoof",
+      "generator_or_attack": "speech_tokenizer",
+      "count": 100
+    },
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "generator_or_attack": "bonafide",
+      "count": 320
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "generator_or_attack": "bonafide",
+      "count": 395
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "CaroTTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Cartesia.ai (Sonic-3)",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Chatterbox",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Chatterbox Multilingual",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "DeepGram",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Edge-TTS",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "FireRedTTS-2.0",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "FishTTS",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Higgs-Audio-V2",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Index-TTS-1.5",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Index-TTS-2.0",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Indri-TTS-0.1",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Kani-TTS-370M",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Kartoffelbox",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Kitten-TTS-Nano-0.1",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Kitten-TTS-Nano-0.2",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Kyutai-TTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Llasa-1B-Multilingual",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Llasa-8B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Mars5",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Marvis-TTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "MatchaTTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Maya1 TTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "MegaTTS3",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "MeloTTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Metavoice-1B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Microsoft VibeVoice 1.5B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Microsoft VibeVoice Large",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "MiniCPM-o-2.6",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "NVidia Magpie-TTS Multilingual",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Nari Dia-1.6B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Nari Dia2",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "NeuTTS-Air",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "OpenVoiceV2",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Openaudio-S1-Mini",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "OuteTTS",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Qwen2.5-Omni",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "RVC",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Resemble.ai (April 12th, 2025)",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Ringg Squirrel TTS v1.0",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "SoulX-Podcast",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Spark-TTS-0.5B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Step-Audio-EditX",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Supertonic",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Veena",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "VoxCPM-0.5B",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "VoxCPM-1.5",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "Voxtream",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "WhisperSpeech",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "ZipVoice",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "e2-tts",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "f5-tts",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "facebook_mms-tts-deu",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "facebook_mms-tts-eng",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "griffin_lim",
+      "count": 10
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "kokoro",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "microsoft_speecht5_tts",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "minimax_speech-02-turbo",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "minimax_speech-2.6-hd",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "optispeech",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "orpheus-tts-0.1-finetune",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "parler_tts_large_v1",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "parler_tts_mini_v0.1",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "parler_tts_mini_v1",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "sesame_csm",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "suno_bark",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "suno_bark-small",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "vixTTS",
+      "count": 5
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "generator_or_attack": "zonosTTS-v0.1",
+      "count": 5
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "generator_or_attack": "bonafide",
+      "count": 200
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "generator_or_attack": "ChatterboxVC",
+      "count": 200
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "generator_or_attack": "MeloTTS",
+      "count": 200
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "generator_or_attack": "StarGANVC",
+      "count": 200
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "generator_or_attack": "XTTSv2",
+      "count": 200
+    }
+  ],
+  "language_distribution": [
+    {
+      "dataset": "ASVspoof5",
+      "label": "bonafide",
+      "language": "",
+      "count": 300
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "language": "",
+      "count": 300
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "bonafide",
+      "language": "",
+      "count": 300
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "spoof",
+      "language": "",
+      "count": 300
+    },
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "language": "en_UK",
+      "count": 80
+    },
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "language": "en_US",
+      "count": 240
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "language": "de",
+      "count": 75
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "language": "en",
+      "count": 320
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "language": "de",
+      "count": 75
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "language": "en",
+      "count": 320
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "language": "en",
+      "count": 200
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "language": "en",
+      "count": 800
+    }
+  ],
+  "qa_flags_by_dataset_label": [
+    {
+      "dataset": "ASVspoof5",
+      "label": "bonafide",
+      "n": 300,
+      "flagged": 0,
+      "flagged_pct": 0.0
+    },
+    {
+      "dataset": "ASVspoof5",
+      "label": "spoof",
+      "n": 300,
+      "flagged": 0,
+      "flagged_pct": 0.0
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "bonafide",
+      "n": 300,
+      "flagged": 0,
+      "flagged_pct": 0.0
+    },
+    {
+      "dataset": "CodecFake",
+      "label": "spoof",
+      "n": 300,
+      "flagged": 0,
+      "flagged_pct": 0.0
+    },
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "n": 320,
+      "flagged": 15,
+      "flagged_pct": 4.69
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "n": 395,
+      "flagged": 53,
+      "flagged_pct": 13.42
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "n": 395,
+      "flagged": 53,
+      "flagged_pct": 13.42
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "n": 200,
+      "flagged": 35,
+      "flagged_pct": 17.5
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "n": 800,
+      "flagged": 92,
+      "flagged_pct": 11.5
+    }
+  ],
+  "qa_flag_codes": [
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "flag": "long_low_energy_run",
+      "count": 1
+    },
+    {
+      "dataset": "M-AILABS",
+      "label": "bonafide",
+      "flag": "low_energy_activity",
+      "count": 15
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "flag": "fake_long_low_energy_run",
+      "count": 7
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "flag": "fake_low_energy_activity",
+      "count": 24
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "bonafide",
+      "flag": "real_low_energy_activity",
+      "count": 31
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "flag": "fake_long_low_energy_run",
+      "count": 7
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "flag": "fake_low_energy_activity",
+      "count": 24
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "label": "spoof",
+      "flag": "real_low_energy_activity",
+      "count": 31
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "flag": "long_low_energy_run",
+      "count": 34
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "flag": "low_energy_activity",
+      "count": 7
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "bonafide",
+      "flag": "near_full_scale",
+      "count": 1
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "flag": "long_low_energy_run",
+      "count": 66
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "flag": "low_energy_activity",
+      "count": 7
+    },
+    {
+      "dataset": "PhonemeDF",
+      "label": "spoof",
+      "flag": "near_full_scale",
+      "count": 34
+    }
+  ],
+  "crop_policies": [
+    {
+      "dataset": "ASVspoof5",
+      "crop_policy": "independent_center",
+      "count": 600
+    },
+    {
+      "dataset": "CodecFake",
+      "crop_policy": "paired_center",
+      "count": 600
+    },
+    {
+      "dataset": "M-AILABS",
+      "crop_policy": "independent_center",
+      "count": 320
+    },
+    {
+      "dataset": "MLAAD-tiny",
+      "crop_policy": "independent_center",
+      "count": 790
+    },
+    {
+      "dataset": "PhonemeDF",
+      "crop_policy": "independent_center",
+      "count": 1000
+    }
+  ],
+  "top_10_speakers_per_dataset": [
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_4485",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2968",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2050",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_0546",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2736",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2345",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2561",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_4236",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_2809",
+      "n": 2
+    },
+    {
+      "dataset": "ASVspoof5",
+      "speaker_group_id": "ASVspoof5:D_5457",
+      "n": 2
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p341",
+      "n": 20
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p301",
+      "n": 20
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p306",
+      "n": 16
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p303",
+      "n": 16
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p265",
+      "n": 16
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p256",
+      "n": 14
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p307",
+      "n": 14
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p252",
+      "n": 14
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p237",
+      "n": 12
+    },
+    {
+      "dataset": "CodecFake",
+      "speaker_group_id": "CodecFake:p330",
+      "n": 12
+    },
+    {
+      "dataset": "M-AILABS",
+      "speaker_group_id": "M-AILABS:elizabeth_klett",
+      "n": 80
+    },
+    {
+      "dataset": "M-AILABS",
+      "speaker_group_id": "M-AILABS:elliot_miller",
+      "n": 80
+    },
+    {
+      "dataset": "M-AILABS",
+      "speaker_group_id": "M-AILABS:judy_bieber",
+      "n": 80
+    },
+    {
+      "dataset": "M-AILABS",
+      "speaker_group_id": "M-AILABS:mary_ann",
+      "n": 80
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:103",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1263",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1553",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1355",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1081",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1447",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1088",
+      "n": 50
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1098",
+      "n": 45
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1363",
+      "n": 45
+    },
+    {
+      "dataset": "PhonemeDF",
+      "speaker_group_id": "PhonemeDF:1455",
+      "n": 45
+    }
+  ],
+  "warnings": [
+    "This report does not inspect waveforms or establish acoustic independence.",
+    "M-AILABS is entirely bonafide; pooled classification has dataset-origin confounding.",
+    "MLAAD-tiny speaker IDs are unavailable in this manifest; no speaker-disjoint guarantee.",
+    "QA flag definitions differ between datasets and cannot be directly compared as equivalent phenomena.",
+    "Source-group IDs must remain unsplit; speaker-disjoint evaluation needs additional provenance checks.",
+    "Missing language/generator values are unknown, not inferred.",
+    "PhonemeDF uses independent center cuts and retains three manually reported excessive-silence excerpts."
+  ]
+}

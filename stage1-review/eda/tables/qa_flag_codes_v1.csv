@@ -1,0 +1,15 @@
+dataset,label,flag,count
+M-AILABS,bonafide,long_low_energy_run,1
+M-AILABS,bonafide,low_energy_activity,15
+MLAAD-tiny,bonafide,fake_long_low_energy_run,7
+MLAAD-tiny,bonafide,fake_low_energy_activity,24
+MLAAD-tiny,bonafide,real_low_energy_activity,31
+MLAAD-tiny,spoof,fake_long_low_energy_run,7
+MLAAD-tiny,spoof,fake_low_energy_activity,24
+MLAAD-tiny,spoof,real_low_energy_activity,31
+PhonemeDF,bonafide,long_low_energy_run,34
+PhonemeDF,bonafide,low_energy_activity,7
+PhonemeDF,bonafide,near_full_scale,1
+PhonemeDF,spoof,long_low_energy_run,66
+PhonemeDF,spoof,low_energy_activity,7
+PhonemeDF,spoof,near_full_scale,34

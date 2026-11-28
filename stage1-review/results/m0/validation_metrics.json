@@ -1,0 +1,70 @@
+{
+  "created_utc": "2026-11-27T21:44:49.259806+00:00",
+  "dataset_scope": "frozen P0 Train (1000) and Validation (260) only; no Test files accessed",
+  "configuration": {
+    "sr_hz": 16000,
+    "n_mfcc": 20,
+    "n_fft": 400,
+    "hop_length": 160,
+    "aggregation": "20 MFCC means + 20 MFCC standard deviations",
+    "feature_dtype": "float32",
+    "scaler": "StandardScaler trained on Train",
+    "classifier": "LogisticRegression",
+    "C": 1.0,
+    "max_iter": 2000,
+    "random_state": 42,
+    "class_weight": null,
+    "positive_label": 1
+  },
+  "metrics": {
+    "validation_all": {
+      "n": 260,
+      "real": 170,
+      "fake": 90,
+      "eer": 0.3,
+      "roc_auc": 0.798235294117647
+    },
+    "validation_by_dataset": {
+      "ASVspoof5": {
+        "n": 90,
+        "real": 45,
+        "fake": 45,
+        "eer": 0.24444444444444444,
+        "roc_auc": 0.8335802469135802
+      },
+      "CodecFake": {
+        "n": 90,
+        "real": 45,
+        "fake": 45,
+        "eer": 0.4444444444444444,
+        "roc_auc": 0.6187654320987654
+      },
+      "ASVspoof5+CodecFake": {
+        "n": 180,
+        "real": 90,
+        "fake": 90,
+        "eer": 0.34444444444444444,
+        "roc_auc": 0.7411111111111112
+      }
+    },
+    "validation_m_ailabs_real_only": {
+      "n": 80,
+      "mean_fake_score": 0.21308393776416779,
+      "false_alarm_rate_fixed_threshold_0_5": 0.0875
+    }
+  },
+  "environment": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "librosa": "0.11.0",
+    "scikit_learn": "1.9.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "inputs_sha256": {
+    "train_csv": "e7d09933d0910c3c9c34b1e0195a4bf3e0b7f1544ea2a38410e2fb794d9d777e",
+    "validation_csv": "1e8a43ef3fdb7cf0e1cbdb2e6afdc70313a18343ca6c90d863cf7de9cdfcbb3e",
+    "eer_script": "c0f9c70866d7ae3848b0a209472781772a79d4636630d3fb3c90d2f5fca9a3d2"
+  },
+  "note": "Results must be evaluated using locally available audio. EER is linearly interpolated from ROC; scores are Fake-high."
+}
