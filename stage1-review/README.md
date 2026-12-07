@@ -96,6 +96,7 @@ How to read these, the structure of the results file and the M-AILABS numbers: [
 | [`eda/supporting/`](eda/supporting/) | Historical EDA analyses (synthesis, listening/spectrogram review) and two audit outputs; filtered for publication | [`eda/supporting/README.md`](eda/supporting/README.md) |
 | [`notebooks/`](notebooks/) | Official baseline notebook; `historical/` earlier notebooks (superseded) | [`notebooks/historical/README.md`](notebooks/historical/README.md) |
 | [`split-protocol/`](split-protocol/) | Frozen split contract and split documentation | [`split-protocol/CURRENT_SPLIT_STATUS.md`](split-protocol/CURRENT_SPLIT_STATUS.md) |
+| [`error-analysis/`](error-analysis/) | Where M0 fails and why (exploratory; Train + Validation only) | [`error-analysis/README.md`](error-analysis/README.md) |
 | [`results/m0/`](results/m0/) | Reference Validation metrics (`validation_metrics.json`) | [`results/m0/README.md`](results/m0/README.md) |
 
 Related code outside this folder: shared EER, configuration and checks in [`../stage3-results/src/`](../stage3-results/src/); unit tests in [`../stage3-results/tests/`](../stage3-results/tests/); data-preparation and audit scripts (provenance only) in [`../tools/data-prep/`](../tools/data-prep/), which also holds the read-only **Stage 2 protocol-planning** scripts ([`validation/README.md`](../tools/data-prep/validation/README.md)) and the historical dataset-preparation scripts ([`dataset-prep/README.md`](../tools/data-prep/dataset-prep/README.md)). Stage 2 design documents: [`../stage2-design/`](../stage2-design/).
