@@ -3,12 +3,14 @@
 
 **Researchers:** Shlomi Hazan & Maayan Adler  
 **Course:** Advanced Topics in Machine Learning, HIT  
-**Version:** 2.4.1 — November 13, 2026  
+**Version:** 2.5 — December 14, 2026  
 **Status:** Experimental Blueprint — **Pre-EDA; the decision protocol is defined but the splits themselves have not yet been verified**  
 **Base document:** *Document A — Integrated Literature Review, Final Revised (HE)*  
 **Literature foundation:** 12 papers studied by guided reading; the nine original research papers, Research Paper 10 — AT-ADD, and the two dataset papers MLAAD and PhonemeDF.
 
 > **Validity note — a final version for pre-EDA planning:** v2.4 preserves the corrections of v2.2 and the DC0–DC3 design from v2.3, and clarifies: (a) every class ratio will be derived from the specific `train_manifest` and not from the full course data; (b) DC0–DC3 will be defined as either an In-Domain Held-Out or **Cross-Dataset with External Augmentation**, and will not be mistakenly claimed to be `Train-on-Source-Only`; (c) E5 and DC3 may be the same run, not two replications; (d) MLAAD-tiny is a **first candidate for a feasibility check**, not a dataset that has already been approved; (e) the RQ3 model will be chosen and locked without using the results of RQ3 tests; (f) preparation for the final presentation is added. The document contains no results of EDA, models, or rights checks that have already been carried out.
+
+> **Post-EDA addendum (v2.5):** [Appendix C](appendix-c-m0-error-analysis.en.md) adds evaluation metrics derived from the Stage 1 M0 error analysis. It is post-hoc and kept separate; the rest of this document is unchanged.
 
 **Framing note:** This is an internal master document, not a two-page Stage 2 report. It gathers decisions, conditional plans, and validity rules; the submission documents and notebooks will be derived from it. Every numerical result attributed to a paper is a **published finding** and not a result of the project. There is no claim here that the external dataset has already been downloaded, that the speaker identifiers in the course file were checked, or that a model was run.
 
