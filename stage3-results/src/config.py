@@ -1,7 +1,7 @@
 """Central path configuration (no absolute paths in code).
 
 Resolution order for each setting:
-  1. environment variable            (DATA_DIR, SPLITS_DIR, OUTPUT_DIR)
+  1. environment variable            (DATA_DIR, SPLITS_DIR, OUTPUT_DIR, FROZEN_ASSIGNMENTS_DIR)
   2. stage3-results/configs/paths.local.yaml   (git-ignored; copy of paths.example.yaml)
   3. built-in default (SPLITS_DIR and OUTPUT_DIR only; DATA_DIR has no default)
 
@@ -64,4 +64,24 @@ def get_output_dir() -> Path:
     if data_dir and Path(data_dir).expanduser().resolve() in (path, *path.parents):
         raise ValueError("OUTPUT_DIR must not be inside DATA_DIR: research data is read-only.")
     path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def get_frozen_assignments_dir():
+    """Folder with the frozen per-clip fold-assignment files (FROZEN_ASSIGNMENTS_DIR), or None.
+
+    The files are per-clip, so they are never committed. The folder must be outside DATA_DIR
+    (the research data stays read-only) and outside this repository.
+    """
+    value = _setting("FROZEN_ASSIGNMENTS_DIR")
+    if not value:
+        return None
+    path = Path(value).expanduser().resolve()
+    if not path.is_dir():
+        raise FileNotFoundError(f"FROZEN_ASSIGNMENTS_DIR is not a directory: {path}")
+    data_dir = _setting("DATA_DIR")
+    if data_dir and Path(data_dir).expanduser().resolve() in (path, *path.parents):
+        raise ValueError("FROZEN_ASSIGNMENTS_DIR must not be inside DATA_DIR.")
+    if REPO_ROOT in (path, *path.parents):
+        raise ValueError("FROZEN_ASSIGNMENTS_DIR must be outside the repository (per-clip data).")
     return path
