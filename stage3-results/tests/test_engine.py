@@ -391,8 +391,12 @@ class TestSealedTest(unittest.TestCase):
             code = (SRC / f"{name}.py").read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"""["']test(\.csv)?["']|test\.csv""", code.replace("Internal Test file", "")), name)
 
-    def test_registry_has_only_m0(self):
-        self.assertEqual(set(models.REGISTRY), {"M0"})
+    def test_registry_has_only_m0_and_m1_with_the_same_budget(self):
+        self.assertEqual(set(models.REGISTRY), {"M0", "M1"})
+        m0, m1 = models.REGISTRY["M0"], models.REGISTRY["M1"]
+        self.assertEqual((m0.grid, m0.selection, m0.threshold_rule, m0.kind), (m1.grid, m1.selection, m1.threshold_rule, m1.kind))
+        self.assertEqual(m1.features, "cqcc_mean_std")
+        self.assertIn(m1.features, features.EXTRACTORS)
 
 
 if __name__ == "__main__":

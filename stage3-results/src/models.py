@@ -96,4 +96,7 @@ M0_STAGE3 = ModelSpec("M0", "binary", tuple({"C": c} for c in LR_C_GRID), lambda
 OC_PURE_ENGINE_SUPPORT = ModelSpec("OC-Pure(engine)", "oneclass", ({"nu": 0.05, "gamma": "scale"},),
                                    lambda **p: OCPureSVM(**p), "fixed", "real_p95_inner_cv", "any")
 
-REGISTRY = {"M0": M0_STAGE3}                       # M1-M4 are intentionally absent
+M1_STAGE3 = ModelSpec("M1", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
+                      "inner_cv_eer", "inner_cv_eer_point", "cqcc_mean_std")   # same grid and inner-CV budget as M0
+
+REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3}       # M2-M4 are intentionally absent

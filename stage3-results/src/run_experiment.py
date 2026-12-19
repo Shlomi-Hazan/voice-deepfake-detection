@@ -3,13 +3,16 @@
 Two clearly separated modes for M0:
 
   m0-historical   Stage 1 configuration (Train -> Validation, C=1, predict_proba), then verify_m0.py.
-  m0-stage3       Evaluation Contract v1.0 rules: outer protocol, inner grouped CV, C from the grid,
+  stage3 --model {M0,M1}
+                  Evaluation Contract v1.0 rules: outer protocol, inner grouped CV, C from the grid,
                   threshold from training data, aligned pooling.  Use --smoke in S3.01: the output is
                   labelled "smoke", written to the git-ignored OUTPUT_DIR and its numbers are not results.
 
 Usage (pinned experiment environment, DATA_DIR set):
     python stage3-results/src/run_experiment.py m0-historical
-    python stage3-results/src/run_experiment.py m0-stage3 --protocol all --smoke
+    python stage3-results/src/run_experiment.py stage3 --model M0 --protocol all --smoke
+    python stage3-results/src/run_experiment.py stage3 --model M1 --protocol p0cv --smoke
+(``m0-stage3`` is kept as an alias of ``stage3 --model M0``.)
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ import m0_historical  # noqa: E402
 import splits  # noqa: E402
 from config import get_data_dir, get_output_dir  # noqa: E402
 from dev_data import load_development_pool  # noqa: E402
-from features import MFCCMeanStd, build_matrix, matrix_sha256  # noqa: E402
+from features import EXTRACTORS, build_matrix, matrix_sha256  # noqa: E402
 from models import REGISTRY  # noqa: E402
 
 SMOKE_B = 100
@@ -56,11 +59,11 @@ def _smoke_subset(protocol, tasks):
 def cmd_stage3(args) -> int:
     label = "smoke" if args.smoke else "stage3"
     if label == "stage3" and not args.i_know_this_is_a_full_run:
-        print("Full Stage 3 runs are out of scope for S3.01. Use --smoke.")
+        print("Real (stage3-labelled) runs are not part of this task. Use --smoke.")
         return 2
-    spec = REGISTRY["M0"]
+    spec = REGISTRY[args.model]
     pool, allowlist = load_development_pool()
-    extractor = MFCCMeanStd()
+    extractor = EXTRACTORS[spec.features]()
     t0 = time.time()
     X = build_matrix(pool, extractor, get_data_dir(), get_output_dir() / "feature_cache")
     feat_s = time.time() - t0
@@ -92,7 +95,7 @@ def cmd_stage3(args) -> int:
             print("   FAIL", p)
         status += len(problems)
         if args.smoke and protocol == "p0cv":
-            status += _bootstrap_plumbing(result.table)
+            status += _bootstrap_plumbing(result.table, spec.model_id)
     print(f"feature extraction/cache time: {feat_s:.1f}s; outputs: {out_root} (git-ignored; per-clip scores are private)")
     print("smoke numbers are plumbing only and are not reported as results" if args.smoke else "")
     return 1 if status else 0
@@ -116,13 +119,13 @@ def _plumbing_checks(protocol, tasks, result) -> list:
     return problems
 
 
-def _bootstrap_plumbing(table) -> int:
+def _bootstrap_plumbing(table, model_id="M0") -> int:
     """Table-level paired bootstrap of M0 against itself on the partial smoke table (plumbing only)."""
     r = evaluation.paired_table_bootstrap(table, table, "p0cv", require_complete=False, B=M.DEFAULT_BOOTSTRAP_B,
                                           seed=splits.PRIMARY_SEED)
     ok = (r["delta"] == 0 and r["ci_low"] == 0 and r["ci_high"] == 0 and r["n_valid"] + r["n_invalid"] == r["B"]
           and r["scope"].startswith("PARTIAL"))
-    print(f"[smoke] table-level paired bootstrap plumbing (M0 vs itself, B={r['B']}): valid={r['n_valid']} "
+    print(f"[smoke] table-level paired bootstrap plumbing ({model_id} vs itself, B={r['B']}): valid={r['n_valid']} "
           f"invalid={r['n_invalid']} scope={r['scope']!r} -> {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
@@ -131,11 +134,16 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("m0-historical")
-    s3 = sub.add_parser("m0-stage3")
-    s3.add_argument("--protocol", choices=("p0cv", "p1a", "p1b", "p2", "all"), default="all")
-    s3.add_argument("--smoke", action="store_true", help="plumbing check on a few tasks; output labelled smoke")
-    s3.add_argument("--i-know-this-is-a-full-run", action="store_true", help=argparse.SUPPRESS)
+    for name in ("stage3", "m0-stage3"):
+        s3 = sub.add_parser(name)
+        if name == "stage3":
+            s3.add_argument("--model", choices=sorted(REGISTRY), required=True)
+        s3.add_argument("--protocol", choices=("p0cv", "p1a", "p1b", "p2", "all"), default="all")
+        s3.add_argument("--smoke", action="store_true", help="plumbing check on a few tasks; output labelled smoke")
+        s3.add_argument("--i-know-this-is-a-full-run", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.cmd == "m0-stage3":
+        args.model = "M0"
     return cmd_historical(args) if args.cmd == "m0-historical" else cmd_stage3(args)
 
 
