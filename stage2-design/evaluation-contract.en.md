@@ -193,12 +193,16 @@ A large change under A2–A4 shows sensitivity to that factor. It does not by it
 | P0-CV repeat 0 (seed 20261219) fold assignment | `c6f91207008c8aaa7484d676db99c3042245b3ffbcf9952cf3f0704d44c90f8d` |
 | P0-CV repeat 1 (seed 20261220) fold assignment | `6f686c76683bd896f81d454bc40561c3936e9c0acea374405841e631a39de35e` |
 | P0-CV repeat 2 (seed 20261221) fold assignment | `abe2f32bef5e65b817c8de572436bd171ea58076753f8114014d42e3cdff1cdd` |
+| P1a (CodecFake speaker × codec, seed 20261219) fold assignment, 510 CodecFake clips | `4dd725ab9a9d03bb43aad02ffeb867340cc34210f13e113fa0741138940a7426` |
+| P1b (ASVspoof5 leave-one-system-out, seed 20261219) fold assignment, 510 ASVspoof5 clips | `3d5a86627dbd17b8b3fa24e90a0f1e46a9721b0aae66d787f705d360f04710a3` |
 | P0 split files and master manifest | As in [`stage1_m0_split_contract_v1.json`](../stage1-review/split-protocol/stage1_m0_split_contract_v1.json) |
 
-The P1a and P1b fold assignments are generated from seed 20261219 by the audit script logic. Their hashes are added in the first Stage 3 commit, before any model is scored on them.
+The P1a and P1b fold assignments are generated from seed 20261219 by the audit script logic. Their hashes are pinned above, in the first Stage 3 commit, before any model is scored on them. All pinned assignments are serialized as the audit serialized them: UTF-8 text, header `uid,fold`, one line per clip, LF line endings, sorted by uid (the two clips of a CodecFake pair carry the pair's fold). The hash is the SHA-256 of that file.
+
+**Provenance.** The assignments were generated with Python 3.13.5, numpy 2.1.3, pandas 2.2.3, scikit-learn 1.6.1 and scipy 1.15.3. They reproduce only under those library versions, or by loading the frozen assignment files and verifying their SHA-256: in the Stage 3 experiment environment (numpy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1) the same generator yields different folds, and the cause has not been isolated to a single library. Stage 3 code compares every assignment with the hash above and refuses one that does not match. The hashes are mirrored in `stage3-results/configs/protocol_hashes.json`.
 
 ## 12. Deviations log
 
 | Date | Section | Change | Reason | Effect on inference |
 |---|---|---|---|---|
-| none yet | | | | |
+| 2026-12-19 | §11 | Added the P1a and P1b assignment hashes; recorded the library versions that generated all five assignments, and that they reproduce only under those versions or from the frozen files | S3.01 found that fold generation depends on the library versions | None. No methodological change: the pinned assignments are exactly those produced by the audit logic |
