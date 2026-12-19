@@ -12,7 +12,11 @@ Governing document: [`stage2-design/evaluation-contract.en.md`](../stage2-design
 | `src/splits.py` | Fold assignments and train/evaluation tasks for P0-CV, P1a, P1b, P2; leakage and coverage checks; the hash guard |
 | `configs/protocol_hashes.json` | SHA-256 of every fold assignment (hashes only, no uids); mirrors contract section 11 |
 | `configs/environment-splits.yml` | Environment in which the assignments reproduce (split generation only) |
-| `tests/test_splits.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
+| `src/metrics.py` | EER/AUC with explicit undefined results, thresholds, alignment, paired component-level bootstrap |
+| `src/features.py`, `src/models.py` | Feature extractor + cache (git-ignored, under `OUTPUT_DIR`); model registry (M0 only in S3.01) |
+| `src/engine.py`, `src/evaluation.py` | Inner grouped CV, tuning, fold-local thresholds, scored tables, saved run records; protocol-level metrics |
+| `src/m0_historical.py`, `src/run_experiment.py` | Entry point with the two M0 modes below |
+| `tests/test_splits.py`, `test_metrics.py`, `test_engine.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
 
 ### Reproducing the fold assignments
 
@@ -36,3 +40,20 @@ python stage3-results/src/splits.py verify
 The frozen files (`p0cv_repeat{0,1,2}_seed*.csv`, `p1a_seed20261219.csv`, `p1b_seed20261219.csv`, plus `SHA256SUMS.txt`) list one clip per line, so they are shared privately with the data package and never committed. `python stage3-results/src/splits.py generate --out DIR` writes them.
 
 Scoring on P1a or P1b is blocked unless `configs/protocol_hashes.json` is committed and unmodified in Git.
+
+### Running M0 (S3.01)
+
+Two separate modes. Outputs go to the git-ignored `OUTPUT_DIR` (per-clip scores are private).
+
+```bash
+export DATA_DIR=/absolute/path/to/Recordings
+export FROZEN_ASSIGNMENTS_DIR=/absolute/path/to/voice-deepfake-frozen-assignments/v1
+# 1) Historical M0 (Stage 1 configuration, Train -> Validation), then verify_m0.py against the committed reference
+python stage3-results/src/run_experiment.py m0-historical
+# 2) Stage 3 M0 under the Evaluation Contract; --smoke is a plumbing check on a few tasks (its numbers are not results)
+python stage3-results/src/run_experiment.py m0-stage3 --protocol all --smoke
+# Tests
+python -m unittest discover -s stage3-results/tests
+```
+
+Inner-CV assignments are produced in the experiment environment and are not hash-pinned; every run's `config.json` records their SHA-256, seeds and the scikit-learn version. Full Stage 3 runs are not part of S3.01.
