@@ -13,7 +13,7 @@ Can a system detect synthetic speech even when the spoofing method was never see
 | `literature/` | Research cards and academic summaries per paper (HE + EN, md + pdf) |
 | `stage1-review/` | Stage 1: literature review, EDA, official M0 baseline notebook, split contract, reference results |
 | `stage2-design/` | Stage 2: experiment design |
-| `stage3-results/` | Shared code (`src/`: EER, config, data checks), unit tests, configs; Stage 3 report and competition file |
+| `stage3-results/` | Shared code (`src/`: EER, config, data checks, development pool and protocol splits), unit tests, configs; Stage 3 report and competition file |
 | `prompts/` | Log of AI prompts (required for submission) |
 | `tools/` | Helper scripts (PDF build, figures) and `data-prep/`: EDA, manifest and split-audit scripts, read-only Stage 2 protocol-planning scripts, and historical dataset-preparation scripts (provenance; [`tools/data-prep/README.md`](tools/data-prep/README.md)) |
 | `data/` | Local only, git-ignored course data |

@@ -1,0 +1,28 @@
+# Environment for GENERATING the protocol fold assignments only (not for experiments).
+#
+# StratifiedGroupKFold does not return identical folds in every scikit-learn release.
+# The SHA-256 hashes in Evaluation Contract section 11 and in protocol_hashes.json reproduce
+# only with the library versions below.
+#
+# NOT built from scratch: this file was written afterwards. The hashes were produced and
+# verified in an existing Anaconda base environment that already had exactly these versions
+# (macOS arm64, Python 3.13.5). Creating a new environment from this file has not been tried,
+# and Python 3.11 with these versions has NOT been tested.
+#
+# Everything else (experiments, tests, notebooks) uses environment.yml. In that environment
+# the assignments are not regenerated: they are loaded from the frozen files and verified by
+# SHA-256 (see stage3-results/README.md).
+#
+#   conda env create -f stage3-results/configs/environment-splits.yml
+#   conda activate voice-deepfake-splits
+name: voice-deepfake-splits
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      - numpy==2.1.3
+      - pandas==2.2.3
+      - scikit-learn==1.6.1
+      - scipy==1.15.3

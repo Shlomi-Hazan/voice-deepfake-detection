@@ -1,0 +1,142 @@
+"""Experiment entry point (S3.01: shared engine + M0).
+
+Two clearly separated modes for M0:
+
+  m0-historical   Stage 1 configuration (Train -> Validation, C=1, predict_proba), then verify_m0.py.
+  m0-stage3       Evaluation Contract v1.0 rules: outer protocol, inner grouped CV, C from the grid,
+                  threshold from training data, aligned pooling.  Use --smoke in S3.01: the output is
+                  labelled "smoke", written to the git-ignored OUTPUT_DIR and its numbers are not results.
+
+Usage (pinned experiment environment, DATA_DIR set):
+    python stage3-results/src/run_experiment.py m0-historical
+    python stage3-results/src/run_experiment.py m0-stage3 --protocol all --smoke
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import engine  # noqa: E402
+import evaluation  # noqa: E402
+import metrics as M  # noqa: E402
+import m0_historical  # noqa: E402
+import splits  # noqa: E402
+from config import get_data_dir, get_output_dir  # noqa: E402
+from dev_data import load_development_pool  # noqa: E402
+from features import MFCCMeanStd, build_matrix, matrix_sha256  # noqa: E402
+from models import REGISTRY  # noqa: E402
+
+SMOKE_B = 100
+
+
+def cmd_historical(_args) -> int:
+    path = m0_historical.run()
+    print("historical M0 metrics written to", path)
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "verify_m0.py"), str(path)])
+    return result.returncode
+
+
+def _smoke_subset(protocol, tasks):
+    """Smoke runs exercise every code path on a few tasks only (never the full matrix)."""
+    if protocol == "p0cv":
+        return [t for t in tasks if t.meta["repeat"] == 0]
+    if protocol == "p1a":
+        return [t for t in tasks if t.meta["held_out_codec"] == splits.CODECS[0]]
+    if protocol == "p1b":
+        return [t for t in tasks if t.meta["held_out_system"] == splits.ASV_SYSTEMS[0]]
+    return tasks
+
+
+def cmd_stage3(args) -> int:
+    label = "smoke" if args.smoke else "stage3"
+    if label == "stage3" and not args.i_know_this_is_a_full_run:
+        print("Full Stage 3 runs are out of scope for S3.01. Use --smoke.")
+        return 2
+    spec = REGISTRY["M0"]
+    pool, allowlist = load_development_pool()
+    extractor = MFCCMeanStd()
+    t0 = time.time()
+    X = build_matrix(pool, extractor, get_data_dir(), get_output_dir() / "feature_cache")
+    feat_s = time.time() - t0
+    protocols = ("p0cv", "p1a", "p1b", "p2") if args.protocol == "all" else (args.protocol,)
+    out_root = get_output_dir() / ("smoke" if args.smoke else "stage3_runs")
+    status = 0
+    for protocol in protocols:
+        t0 = time.time()
+        tasks = splits.build_tasks(pool, protocol)                 # P1a/P1b: hash match + committed guard
+        if args.smoke:
+            tasks = _smoke_subset(protocol, tasks)
+        names = splits.P0CV_NAMES if protocol == "p0cv" else (protocol,)
+        assignments = {}
+        for n in names:
+            if protocol != "p2":
+                a = splits.resolve_assignment(n, pool)
+                assignments[n] = {"sha256": a.sha256, "source": a.source}
+        result = engine.run_experiment(pool, X, tasks, spec, allowlist, label=label, protocol=protocol,
+                                       extractor_info={"name": extractor.name, "key": extractor.key(), **extractor.config()},
+                                       feature_sha256=matrix_sha256(X), protocol_assignments=assignments)
+        evals = evaluation.evaluate(protocol, result.table, bootstrap_B=SMOKE_B if args.smoke else M.DEFAULT_BOOTSTRAP_B,
+                                    bootstrap_seed=splits.PRIMARY_SEED)
+        folder = engine.save_run(result, out_root, evals)
+        problems = _plumbing_checks(protocol, tasks, result)
+        print(f"[{label}] {protocol}: {len(tasks)} tasks, {len(result.table)} scored rows, run_id {result.config['run_id']}, "
+              f"{time.time() - t0:.1f}s -> {'PASS' if not problems else 'FAIL'}")
+        for p in problems:
+            print("   FAIL", p)
+        status += len(problems)
+        if args.smoke and protocol == "p0cv":
+            status += _bootstrap_plumbing(result.table)
+    print(f"feature extraction/cache time: {feat_s:.1f}s; outputs: {out_root} (git-ignored; per-clip scores are private)")
+    print("smoke numbers are plumbing only and are not reported as results" if args.smoke else "")
+    return 1 if status else 0
+
+
+def _plumbing_checks(protocol, tasks, result) -> list:
+    t, problems = result.table, []
+    if not np.isfinite(t["raw"]).all() or not np.isfinite(t["aligned"]).all():
+        problems.append("non-finite scores")
+    if not all(np.isfinite(r.tau) for r in result.records):
+        problems.append("non-finite threshold")
+    if not all(len(r.inner_assignment_sha256) == 64 for r in result.records):
+        problems.append("inner assignment hash missing")
+    ev = t[t["subset"] == "eval"]
+    if ev.groupby(["task", "uid"]).size().max() != 1:
+        problems.append("a clip was scored twice inside one task")
+    if protocol == "p0cv" and not (ev.groupby("group")["uid"].nunique() == len(ev["uid"].unique())).all():
+        problems.append("P0-CV repeat does not cover every development clip")
+    if protocol == "p2" and set(t.loc[t["subset"] == "mailabs", "dataset"]) != {"M-AILABS"}:
+        problems.append("P2 M-AILABS false-alarm set missing")
+    return problems
+
+
+def _bootstrap_plumbing(table) -> int:
+    sub = table[(table["protocol"] == "p0cv") & (table["group"] == "repeat0")]
+    r = M.paired_bootstrap_delta_eer(sub["label_binary"].to_numpy(), sub["aligned"].to_numpy(), sub["aligned"].to_numpy(),
+                                     sub["component"].to_numpy(), sub["dataset"].to_numpy(),
+                                     B=M.DEFAULT_BOOTSTRAP_B, seed=splits.PRIMARY_SEED)
+    ok = r["delta_eer"] == 0 and r["ci_low"] == 0 and r["ci_high"] == 0 and r["n_valid"] + r["n_invalid"] == M.DEFAULT_BOOTSTRAP_B
+    print(f"[smoke] paired bootstrap plumbing (M0 vs itself, B={r['B']}): valid={r['n_valid']} invalid={r['n_invalid']} -> "
+          f"{'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("m0-historical")
+    s3 = sub.add_parser("m0-stage3")
+    s3.add_argument("--protocol", choices=("p0cv", "p1a", "p1b", "p2", "all"), default="all")
+    s3.add_argument("--smoke", action="store_true", help="plumbing check on a few tasks; output labelled smoke")
+    s3.add_argument("--i-know-this-is-a-full-run", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    return cmd_historical(args) if args.cmd == "m0-historical" else cmd_stage3(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
