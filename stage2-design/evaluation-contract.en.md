@@ -1,0 +1,204 @@
+# Stage 2 Evaluation Contract (v1.0)
+
+**Researchers:** Shlomi Hazan & Maayan Adler · **Course:** Advanced Topics in Machine Learning, HIT
+**Date:** December 19, 2026 · **Status:** `PRIMARY_PROTOCOL_LOCKED`. Committed **before** any model other than M0 is trained or scored.
+**Precedence:** This contract governs every Stage 3 experiment. Where it is silent, [Document B v2.5](research-synthesis-blueprint.en.md) applies. Any later change is recorded in §12 as a `protocol_deviation`, with its reason and its effect on inference.
+**Evidence:** The decisions below rest on the read-only feasibility audit [`audit_stage2_protocol_feasibility_v1.py`](../tools/data-prep/validation/audit_stage2_protocol_feasibility_v1.py), whose aggregate summary is in [`feasibility/`](feasibility/). That audit ran on counts only, with no features, models or scores.
+
+> **Timing note.** M0 Validation results and the M0 error analysis ([Appendix C](appendix-c-m0-error-analysis.en.md)) were seen before this contract was written. The contract is therefore prospective from M1 onward, not for M0. PH1–PH4 remain marked as post-hoc.
+
+---
+
+## 1. Data pools
+
+| Pool | Content | Use |
+|---|---|---|
+| **Development pool** | P0 Train + Validation: **1,260 clips**. ASVspoof5 255 Real / 255 Fake; CodecFake 255 Real / 255 Fake; M-AILABS 240 Real (3 narrators) | All Stage 3 fitting, tuning, selection and research protocols |
+| **Internal Test** | P0 Test: 260 clips | Sealed; see §7 |
+| **External** (MLAAD-tiny, PhonemeDF) | Not in the pool | Conditional experiment only; see §10 |
+
+- Code loads clips only through an **allowlist** of the 1,260 development uids. Any uid outside it raises an error. Stage 3 code never opens `test.csv` before §7.
+- **Grouping unit:** the connected components over `dataset|speaker_id` and `dataset|source_group_id`. The pool has 376 ASVspoof5 components, 73 CodecFake components and 3 M-AILABS components. A component is never split across a train/evaluation boundary in any protocol.
+- Convention: `label 1 = Fake`, and a higher score means more likely fake. For LR the score is `decision_function` (log-odds). For One-Class SVM it is `spoof_score = -decision_function`.
+
+## 2. Roles of the protocols
+
+| Role | Protocol |
+|---|---|
+| Model selection for the competition | **P0-CV** (§3) |
+| Primary research endpoint (H1, H1b, H2) | **P1a**: CodecFake, unseen codec (§4) |
+| Secondary research protocols | P1b: ASVspoof5, unseen system; P2: cross-dataset (§§4–5) |
+| Confirmation | Internal Test, opened once (§7) |
+| Optional | P3, signal perturbation (Document B §6.5); only if time allows |
+
+No research protocol is used to choose a model, a hyperparameter, a layer or a threshold.
+
+## 3. P0-CV: grouped internal evaluation
+
+- `StratifiedGroupKFold(n_splits=5, shuffle=True)` on the development pool. Groups are the components; the stratum is `dataset + label + generator`.
+- **Three repeats with pre-registered seeds** 20261219, 20261220 and 20261221. Their fold assignments are pinned by SHA-256 in §11. The pairwise ARI between repeats is 0.04–0.06, so the three partitions really differ.
+- **Known limits:** 8 of the 15 folds contain no M-AILABS clips, and fold sizes range from 180 to 379 clips. Every fold contains all 11 generators, with at least 2 fakes each.
+- **Metric:** the out-of-fold scores of the 1,260 clips are first aligned (§6.2) and then pooled into **one EER per repeat**. The reported value is the mean over the three repeats, with each repeat also shown. As a sensitivity analysis, the mean and SD of the per-fold EER are reported too.
+
+## 4. P1: unseen spoofing systems
+
+**P1a: CodecFake, speaker × codec (primary).** The 73 CodecFake components are split into 5 grouped folds (seed 20261219). For fold *k* and held-out codec *c*:
+
+- **Train:** the other two codecs' Real/Fake pairs from components **not** in fold *k*, plus all ASVspoof5 and M-AILABS development clips.
+- **Evaluate:** codec *c* pairs from components **in** fold *k*.
+
+Pooled over *k*, each of the 85 pairs of every codec (255 pairs in total) is scored exactly once, by a model that saw neither its codec nor its speaker. The strict holdout variant was rejected before any model was fitted, because removing the test speakers deleted 64–71% of the CodecFake training data.
+
+- **Endpoint:** the EER of each codec on its aligned, pooled 85 Real + 85 Fake scores. The **primary research endpoint** is the equal-weight mean over the 3 codecs.
+
+**P1b: ASVspoof5, leave-one-system-out (secondary).** ASVspoof5 components are split into 5 grouped folds (seed 20261219). For fold *k* and system *s*:
+
+- **Train:** ASVspoof5 clips not in fold *k*, excluding the fakes of *s*, plus all CodecFake and M-AILABS development clips.
+- **Evaluate:** the Real clips in fold *k* and the fakes of *s* in fold *k*.
+
+Each system has 29–36 fakes in total. Per-system EER is reported **with counts and CIs only** and is not interpreted on its own. The summary is the equal-weight mean over the 8 systems.
+
+ASVspoof5 is never weighted above CodecFake merely because it has more systems: P1a and P1b are reported separately.
+
+## 5. P2: cross-dataset
+
+- **Directions:** ASVspoof5 → CodecFake and CodecFake → ASVspoof5. Each trains on the 255 Real / 255 Fake development clips of the source dataset **without M-AILABS** and is evaluated on the 255 / 255 development clips of the target dataset.
+- **Two measurements:**
+    - **Target EER**, which is threshold-free and shows whether separation survives the shift.
+    - **Fixed-threshold transfer:** the threshold is set by inner CV on the source, then the miss rate and false-alarm rate are measured on the target.
+- **M-AILABS false alarms:** each P2 model is also scored on the 240 M-AILABS clips at its source threshold.
+- **Documented limitation:** no `audio_sha256` or `speaker_id` is shared between datasets. However, ASVspoof5 Real carries only anonymous speaker codes, so reader overlap with M-AILABS, which may also derive from LibriVox, cannot be ruled out. No claim of full independence between datasets is made.
+
+## 6. Metrics, thresholds and score alignment
+
+### 6.1 Reported for every model
+
+- EER on the full evaluation set (the competition metric).
+- EER on ASVspoof5 + CodecFake only.
+- EER per dataset.
+- Miss rate per generator, with counts.
+- M-AILABS false-alarm rate per narrator and book.
+- The miss/false-alarm balance, i.e. which error type dominates.
+- All Appendix C §C.2 metrics.
+
+ROC-AUC is reported as a secondary metric.
+
+### 6.2 Thresholds and alignment
+
+All thresholds are set on **training data of the same fold only**:
+
+| Model type | Threshold τ |
+|---|---|
+| Binary (LR) | The EER point of an inner grouped 5-fold CV on the training part of the fold |
+| One-Class (OC-Pure) | A Real-only rule: the 95th percentile of `spoof_score` of Real clips held out in an inner grouped CV on the training Real (target false-alarm rate 5%) |
+
+- **Alignment before pooling:** each fold's scores are transformed to `s − τ_fold`. After the transform, 0 is that model's own pre-set decision point in every fold. Raw scores of separately trained models are never pooled.
+- Alignment equalises each model's decision point, not necessarily its score scale. **Sensitivity analysis:** every pooled EER is also computed after dividing the aligned scores by the IQR of the Real training scores of the same fold (`(s − τ_fold) / IQR_fold`, Real-only for every model type). If a conclusion of §9 changes between the two methods, this is reported.
+- Miss and false-alarm rates are always measured at the aligned threshold 0, never at a threshold fitted on the evaluation fold.
+- An EER-point threshold on the evaluation data may appear only in explicitly labelled descriptive error analysis.
+
+## 7. Internal Test governance
+
+1. After all §8–§9 experiments, and after the §10 external-data experiments have finished or been cancelled, the competition model is selected (§9.3). It is frozen together with all core configurations, committed and tagged `pre-internal-test`.
+2. The Internal Test is opened **once**. Every core model, trained on the 1,260-clip development pool, is scored on its 260 clips with the §6 metrics and the thresholds from §6.2. The results are confirmatory. Nothing (model, configuration or threshold) changes afterwards.
+3. **Final refit:** the selected competition configuration is retrained on all 1,520 clips, with its threshold rule re-applied on that training data. The model is tagged `final-model` before the course test set is released. There is no retraining after release (CLAUDE.md §4).
+4. After the refit, the Internal Test is no longer independent for the refitted model. This is reported explicitly.
+
+## 8. Models
+
+| ID | Representation | Classifier | Role |
+|---|---|---|---|
+| M0 | 20 MFCC, mean + std (40-d), as in Stage 1 | LR | Reference; re-run under every protocol. The official Stage 1 numbers stay unchanged |
+| M1 | CQCC, mean + std | LR | Core; H1b |
+| M2 | Frozen `facebook/wav2vec2-base`; **fixed representation:** mean of transformer layers 1–12, then mean + std pooling over time | LR | Core; H1 |
+| M3 | **Exactly the M2 representation** | One-Class SVM (RBF), OC-Pure | Core; H2 |
+| M4 | Frozen `microsoft/wavlm-base-plus`, same fixed rule as M2 | LR | Planned; second SSL representation |
+| M2+ / M4+ | As M2 / M4, but the layer is chosen by labelled inner CV | LR | Competition candidates only; not used for H1 or H2 |
+
+- **Fixed representation.** The M2/M3/M4 representation is set here, without any selection by Fake labels (Document B §8.4–8.5). The checkpoint revision hash, processor and library versions are recorded at extraction time.
+- **Tuning.**
+    - **LR:** `C ∈ {0.01, 0.1, 1, 10}` via inner grouped CV on the training part, with the same budget for M0, M1, M2 and M4.
+    - **OC-Pure:** fixed in advance, `nu = 0.05` and `gamma = "scale"` computed on training Real only. The scaler is fit on training Real only. No Fake label is used anywhere in the M3 chain.
+- **Not committed:** M5 to M7 (AASIST-L, Deep SVDD, fusion, ensemble). The pooling question of M5 becomes ablation A6.
+- **Embeddings.** Embeddings are computed once and cached locally (never committed). The cache key is `clip hash + checkpoint revision + feature config`.
+
+## 9. Comparisons, decision rule and ablations
+
+### 9.1 Pre-registered comparisons
+
+Each comparison changes one component and is run on the same folds.
+
+| Comparison | What changes | Hypothesis | Protocol |
+|---|---|---|---|
+| M2 vs M0 | MFCC → SSL | **H1 (primary)** | P1a |
+| M1 vs M0 | MFCC → CQCC | H1b | P1a |
+| M3 vs M2 | Binary → One-Class (the label budget changes too) | H2 | P1a |
+| M4 vs M2 | wav2vec 2.0 → WavLM. Pretraining data and architecture also differ, so this does not isolate the training method | Descriptive | All |
+
+All models are also reported on P0-CV, P1b and P2 as descriptive results.
+
+### 9.2 Decision rule
+
+- **Statistic:** ΔEER = EER(new) − EER(reference) on the same clips.
+- **CI:** a 95% percentile CI from a **paired group bootstrap** with B = 2,000, resampling components within dataset.
+- **Reading the CI (directional hypotheses H1, H2):** an interval entirely below 0 is evidence for the hypothesis; an interval that includes 0 is inconclusive; an interval entirely above 0 is evidence against it.
+- **Reading the CI (two-sided hypothesis H1b):** an interval that excludes 0 in either direction supports H1b, and the direction (M1 better or worse than M0) is reported; an interval that includes 0 is inconclusive.
+- **Scope:** the rule is applied only to the §9.1 primary protocol. No hypothesis is declared supported on a single fold or on a protocol chosen after the fact.
+- **Negative results** are reported as results.
+
+### 9.3 Competition-model selection
+
+- **Eligible models:** M0–M4, M2+/M4+, and any DC1–DC3 variant whose external data passed the §10 admission gates. All are judged by the same P0-CV rule.
+- **Rule:** select the lowest mean pooled P0-CV EER.
+- **Tie-break:** if the paired CI against the runner-up includes 0, prefer the model with the lower EER on ASVspoof5 + CodecFake only, which relies less on M-AILABS.
+
+### 9.4 Ablations and controls
+
+These run on M2 with its fixed representation, under P0-CV and P1a, and are reported with paired CIs against M2.
+
+| ID | Ablation | Question |
+|---|---|---|
+| A1 | Trivial-feature control: the EDA energy/silence features (RMS, active-energy %, longest low-energy run, window RMS mean/SD, crest factor, zero-sample %) + LR | How far do non-forgery cues get? This is the shortcut floor |
+| A2 | Leading/trailing silence trimmed (energy VAD with a pre-set threshold) before M2 | Sensitivity to silence |
+| A3 | Loudness normalisation (active-speech RMS set to a fixed level) before M2. Kept separate from A2 so the cause of any change is identifiable | Sensitivity to level |
+| A4 | M2 trained without M-AILABS; reports EER on ASVspoof5 + CodecFake and M-AILABS false alarms per book | Dataset-identity shortcut |
+| A5 | Layer-wise curve: M2 with a single layer *l* = 1…12 | Which layers carry forgery evidence (descriptive) |
+| A6 | Mean vs mean + std pooling | Aggregation |
+| A7 | Optional: M0-NL (MFCC + RBF SVM) | PH3, linear-boundary limit |
+
+A large change under A2–A4 shows sensitivity to that factor. It does not by itself prove that a shortcut was learned.
+
+## 10. External data: conditional, after the core
+
+- **Order:** these runs start only after §9.1 is complete.
+- **Base model:** chosen between M2 and M4 by P0-CV, **before** any external-data result is seen.
+- **Experiments:** DC0 (core only, which is the existing core run under identical settings), DC1 (+MLAAD-tiny), DC2 (+PhonemeDF) and DC3 (+both), with equal external budgets (Document B §9.9).
+- **Rules:**
+    - External clips enter **training folds only** and never any evaluation set.
+    - Folds, tuning, thresholds and metrics are identical to the core runs.
+    - The decision rule is that of §9.2, on P1a and P1b, and P0-CV is also reported. If an external mix improves P1 but worsens P0-CV, the competition model stays without it and the generalisation gain is reported as a research finding.
+    - **P2 with external data** (source dataset + external clips) is labelled `P2-ext`. It is reported separately and never replaces the original single-source P2 results.
+- **E0–E5** run only after DC0–DC3, and only if time allows.
+- **Admission:** subject to Document B gates G1–G7. MLAAD-tiny has no verified speaker identities, which is a documented limitation.
+- **Stop point:** there is no fixed date. The researchers decide whether to run or drop the external-data experiments according to the Stage 3 submission schedule. Two conditions keep this decision valid:
+    - it is taken **before any DC1–DC3 result is seen**, and recorded with its date in §12;
+    - it is taken in any case before the competition model is selected and before the Internal Test is opened (§7).
+
+    If the experiments are dropped, the report says so.
+
+## 11. Pinned artefacts
+
+| Object | SHA-256 |
+|---|---|
+| P0-CV repeat 0 (seed 20261219) fold assignment | `c6f91207008c8aaa7484d676db99c3042245b3ffbcf9952cf3f0704d44c90f8d` |
+| P0-CV repeat 1 (seed 20261220) fold assignment | `6f686c76683bd896f81d454bc40561c3936e9c0acea374405841e631a39de35e` |
+| P0-CV repeat 2 (seed 20261221) fold assignment | `abe2f32bef5e65b817c8de572436bd171ea58076753f8114014d42e3cdff1cdd` |
+| P0 split files and master manifest | As in [`stage1_m0_split_contract_v1.json`](../stage1-review/split-protocol/stage1_m0_split_contract_v1.json) |
+
+The P1a and P1b fold assignments are generated from seed 20261219 by the audit script logic. Their hashes are added in the first Stage 3 commit, before any model is scored on them.
+
+## 12. Deviations log
+
+| Date | Section | Change | Reason | Effect on inference |
+|---|---|---|---|---|
+| none yet | | | | |
