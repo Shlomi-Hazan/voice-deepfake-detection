@@ -74,6 +74,9 @@ class TaskRecord:
     inner_seed: int
     inner_assignment_sha256: str
     inner_oof_eer: float | None
+    group: str = ""
+    n_oof_real: int = 0                 # Real out-of-fold scores behind tau (and the IQR)
+    n_oof_fake: int = 0                 # Fake out-of-fold scores behind tau (0 for one-class models)
 
     def to_dict(self):
         return self.__dict__.copy()
@@ -144,7 +147,9 @@ def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSp
             "aligned_iqr": M.align(raw, tau, iqr) if iqr is not None else np.nan,
             "tau": tau}))
     record = TaskRecord(task.name, task.protocol, int(len(tr)), int(len(task.eval)), params, grid_results, float(tau),
-                        iqr, iqr_reason, seed, assignment_hash(inner_uids, inner_folds), inner_eer)
+                        iqr, iqr_reason, seed, assignment_hash(inner_uids, inner_folds), inner_eer,
+                        group=group, n_oof_real=int(np.isfinite(real_oof).sum()),
+                        n_oof_fake=int(len(oof) - len(real_oof)))
     return pd.concat(frames, ignore_index=True), record
 
 
@@ -158,6 +163,20 @@ def group_of(task: splits.Task) -> tuple:
     if task.protocol == "p1b":
         return m["held_out_system"], -1
     return task.name, -1
+
+
+def threshold_diagnostics(records) -> dict:
+    """Per-task tau with the number of OOF scores behind it, and its spread per unit (no rule changes)."""
+    per_task = {r.task: {"group": r.group, "tau": r.tau, "iqr": r.iqr, "iqr_undefined_reason": r.iqr_undefined_reason,
+                         "n_oof_real": r.n_oof_real, "n_oof_fake": r.n_oof_fake, "chosen_params": r.chosen_params}
+                for r in records}
+    by_group = {}
+    for g in sorted({r.group for r in records}):
+        taus = np.array([r.tau for r in records if r.group == g])
+        by_group[g] = {"n_tasks": int(taus.size), "tau_min": float(taus.min()), "tau_max": float(taus.max()),
+                       "tau_mean": float(taus.mean()), "tau_sd": float(taus.std(ddof=1)) if taus.size > 1 else None}
+    return {"per_task": per_task, "by_group": by_group,
+            "note": "tau in raw score units of each fold's own model; stability across folds is descriptive"}
 
 
 @dataclass
@@ -189,6 +208,7 @@ def run_experiment(pool, X, tasks, spec: ModelSpec, allowlist, *, label: str, pr
         frames.append(rows)
         records.append(rec)
     table = pd.concat(frames, ignore_index=True)
+    table.insert(0, "run_label", label)            # a smoke table can never pass as a protocol result
     inner_digest = hashlib.sha256("\n".join(f"{r.task}:{r.inner_assignment_sha256}" for r in records).encode()).hexdigest()
     config = {
         "schema": SCHEMA, "label": label, "protocol": protocol, "model": spec.describe(),

@@ -83,6 +83,7 @@ def cmd_stage3(args) -> int:
                                        feature_sha256=matrix_sha256(X), protocol_assignments=assignments)
         evals = evaluation.evaluate(protocol, result.table, bootstrap_B=SMOKE_B if args.smoke else M.DEFAULT_BOOTSTRAP_B,
                                     bootstrap_seed=splits.PRIMARY_SEED)
+        evals["threshold_diagnostics"] = engine.threshold_diagnostics(result.records)
         folder = engine.save_run(result, out_root, evals)
         problems = _plumbing_checks(protocol, tasks, result)
         print(f"[{label}] {protocol}: {len(tasks)} tasks, {len(result.table)} scored rows, run_id {result.config['run_id']}, "
@@ -116,13 +117,13 @@ def _plumbing_checks(protocol, tasks, result) -> list:
 
 
 def _bootstrap_plumbing(table) -> int:
-    sub = table[(table["protocol"] == "p0cv") & (table["group"] == "repeat0")]
-    r = M.paired_bootstrap_delta_eer(sub["label_binary"].to_numpy(), sub["aligned"].to_numpy(), sub["aligned"].to_numpy(),
-                                     sub["component"].to_numpy(), sub["dataset"].to_numpy(),
-                                     B=M.DEFAULT_BOOTSTRAP_B, seed=splits.PRIMARY_SEED)
-    ok = r["delta_eer"] == 0 and r["ci_low"] == 0 and r["ci_high"] == 0 and r["n_valid"] + r["n_invalid"] == M.DEFAULT_BOOTSTRAP_B
-    print(f"[smoke] paired bootstrap plumbing (M0 vs itself, B={r['B']}): valid={r['n_valid']} invalid={r['n_invalid']} -> "
-          f"{'PASS' if ok else 'FAIL'}")
+    """Table-level paired bootstrap of M0 against itself on the partial smoke table (plumbing only)."""
+    r = evaluation.paired_table_bootstrap(table, table, "p0cv", require_complete=False, B=M.DEFAULT_BOOTSTRAP_B,
+                                          seed=splits.PRIMARY_SEED)
+    ok = (r["delta"] == 0 and r["ci_low"] == 0 and r["ci_high"] == 0 and r["n_valid"] + r["n_invalid"] == r["B"]
+          and r["scope"].startswith("PARTIAL"))
+    print(f"[smoke] table-level paired bootstrap plumbing (M0 vs itself, B={r['B']}): valid={r['n_valid']} "
+          f"invalid={r['n_invalid']} scope={r['scope']!r} -> {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 
