@@ -1,0 +1,1670 @@
+{
+ "schema": "stage2_protocol_feasibility_v1",
+ "pool_clips": 1260,
+ "seeds": [
+  20261219,
+  20261220,
+  20261221
+ ],
+ "components": {
+  "ASVspoof5": {
+   "clips": 510,
+   "components": 376,
+   "largest_component_clips": 2,
+   "components_with_both_real_and_fake": 134
+  },
+  "CodecFake": {
+   "clips": 510,
+   "components": 73,
+   "largest_component_clips": 20,
+   "components_with_both_real_and_fake": 73
+  },
+  "M-AILABS": {
+   "clips": 240,
+   "components": 3,
+   "largest_component_clips": 80,
+   "components_with_both_real_and_fake": 0
+  }
+ },
+ "A": {
+  "repeats": [
+   {
+    "repeat": 0,
+    "seed": 20261219,
+    "assignment_sha256": "c6f91207008c8aaa7484d676db99c3042245b3ffbcf9952cf3f0704d44c90f8d",
+    "folds": [
+     {
+      "fold": 0,
+      "n": 184,
+      "real": 91,
+      "fake": 93,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 52,
+        "fake": 54
+       },
+       "CodecFake": {
+        "real": 39,
+        "fake": 39
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 7,
+       "A10": 11,
+       "A11": 5,
+       "A12": 5,
+       "A13": 6,
+       "A14": 9,
+       "A15": 6,
+       "A16": 5,
+       "dac": 15,
+       "funcodec": 14,
+       "speech_tokenizer": 10
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 1,
+      "n": 379,
+      "real": 273,
+      "fake": 106,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 53,
+        "fake": 46
+       },
+       "CodecFake": {
+        "real": 60,
+        "fake": 60
+       },
+       "M-AILABS": {
+        "real": 160,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 4,
+       "A10": 3,
+       "A11": 3,
+       "A12": 6,
+       "A13": 5,
+       "A14": 9,
+       "A15": 9,
+       "A16": 7,
+       "dac": 21,
+       "funcodec": 17,
+       "speech_tokenizer": 22
+      },
+      "mailabs_narrators": 2
+     },
+     {
+      "fold": 2,
+      "n": 195,
+      "real": 100,
+      "fake": 95,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 53,
+        "fake": 48
+       },
+       "CodecFake": {
+        "real": 47,
+        "fake": 47
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 5,
+       "A10": 7,
+       "A11": 12,
+       "A12": 3,
+       "A13": 5,
+       "A14": 5,
+       "A15": 6,
+       "A16": 5,
+       "dac": 14,
+       "funcodec": 15,
+       "speech_tokenizer": 18
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 3,
+      "n": 204,
+      "real": 94,
+      "fake": 110,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 42,
+        "fake": 58
+       },
+       "CodecFake": {
+        "real": 52,
+        "fake": 52
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 7,
+       "A10": 6,
+       "A11": 3,
+       "A12": 8,
+       "A13": 7,
+       "A14": 10,
+       "A15": 8,
+       "A16": 9,
+       "dac": 12,
+       "funcodec": 19,
+       "speech_tokenizer": 21
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 4,
+      "n": 298,
+      "real": 192,
+      "fake": 106,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 55,
+        "fake": 49
+       },
+       "CodecFake": {
+        "real": 57,
+        "fake": 57
+       },
+       "M-AILABS": {
+        "real": 80,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 7,
+       "A10": 8,
+       "A11": 8,
+       "A12": 10,
+       "A13": 7,
+       "A14": 3,
+       "A15": 3,
+       "A16": 3,
+       "dac": 23,
+       "funcodec": 20,
+       "speech_tokenizer": 14
+      },
+      "mailabs_narrators": 1
+     }
+    ]
+   },
+   {
+    "repeat": 1,
+    "seed": 20261220,
+    "assignment_sha256": "6f686c76683bd896f81d454bc40561c3936e9c0acea374405841e631a39de35e",
+    "folds": [
+     {
+      "fold": 0,
+      "n": 354,
+      "real": 261,
+      "fake": 93,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 52,
+        "fake": 44
+       },
+       "CodecFake": {
+        "real": 49,
+        "fake": 49
+       },
+       "M-AILABS": {
+        "real": 160,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 2,
+       "A10": 10,
+       "A11": 9,
+       "A12": 4,
+       "A13": 4,
+       "A14": 8,
+       "A15": 3,
+       "A16": 4,
+       "dac": 16,
+       "funcodec": 13,
+       "speech_tokenizer": 20
+      },
+      "mailabs_narrators": 2
+     },
+     {
+      "fold": 1,
+      "n": 184,
+      "real": 90,
+      "fake": 94,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 50,
+        "fake": 54
+       },
+       "CodecFake": {
+        "real": 40,
+        "fake": 40
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 7,
+       "A10": 9,
+       "A11": 7,
+       "A12": 12,
+       "A13": 4,
+       "A14": 6,
+       "A15": 5,
+       "A16": 4,
+       "dac": 14,
+       "funcodec": 17,
+       "speech_tokenizer": 9
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 2,
+      "n": 315,
+      "real": 195,
+      "fake": 120,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 49,
+        "fake": 54
+       },
+       "CodecFake": {
+        "real": 66,
+        "fake": 66
+       },
+       "M-AILABS": {
+        "real": 80,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 11,
+       "A10": 8,
+       "A11": 4,
+       "A12": 5,
+       "A13": 7,
+       "A14": 7,
+       "A15": 7,
+       "A16": 5,
+       "dac": 22,
+       "funcodec": 20,
+       "speech_tokenizer": 24
+      },
+      "mailabs_narrators": 1
+     },
+     {
+      "fold": 3,
+      "n": 183,
+      "real": 91,
+      "fake": 92,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 53,
+        "fake": 54
+       },
+       "CodecFake": {
+        "real": 38,
+        "fake": 38
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 6,
+       "A10": 2,
+       "A11": 6,
+       "A12": 5,
+       "A13": 9,
+       "A14": 8,
+       "A15": 9,
+       "A16": 9,
+       "dac": 9,
+       "funcodec": 17,
+       "speech_tokenizer": 12
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 4,
+      "n": 224,
+      "real": 113,
+      "fake": 111,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 51,
+        "fake": 49
+       },
+       "CodecFake": {
+        "real": 62,
+        "fake": 62
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 4,
+       "A10": 6,
+       "A11": 5,
+       "A12": 6,
+       "A13": 6,
+       "A14": 7,
+       "A15": 8,
+       "A16": 7,
+       "dac": 24,
+       "funcodec": 18,
+       "speech_tokenizer": 20
+      },
+      "mailabs_narrators": 0
+     }
+    ]
+   },
+   {
+    "repeat": 2,
+    "seed": 20261221,
+    "assignment_sha256": "abe2f32bef5e65b817c8de572436bd171ea58076753f8114014d42e3cdff1cdd",
+    "folds": [
+     {
+      "fold": 0,
+      "n": 286,
+      "real": 184,
+      "fake": 102,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 48,
+        "fake": 46
+       },
+       "CodecFake": {
+        "real": 56,
+        "fake": 56
+       },
+       "M-AILABS": {
+        "real": 80,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 8,
+       "A10": 6,
+       "A11": 2,
+       "A12": 6,
+       "A13": 6,
+       "A14": 6,
+       "A15": 7,
+       "A16": 5,
+       "dac": 15,
+       "funcodec": 20,
+       "speech_tokenizer": 21
+      },
+      "mailabs_narrators": 1
+     },
+     {
+      "fold": 1,
+      "n": 306,
+      "real": 188,
+      "fake": 118,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 48,
+        "fake": 58
+       },
+       "CodecFake": {
+        "real": 60,
+        "fake": 60
+       },
+       "M-AILABS": {
+        "real": 80,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 9,
+       "A10": 6,
+       "A11": 12,
+       "A12": 4,
+       "A13": 9,
+       "A14": 8,
+       "A15": 7,
+       "A16": 3,
+       "dac": 24,
+       "funcodec": 14,
+       "speech_tokenizer": 22
+      },
+      "mailabs_narrators": 1
+     },
+     {
+      "fold": 2,
+      "n": 286,
+      "real": 177,
+      "fake": 109,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 43,
+        "fake": 55
+       },
+       "CodecFake": {
+        "real": 54,
+        "fake": 54
+       },
+       "M-AILABS": {
+        "real": 80,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 4,
+       "A10": 7,
+       "A11": 6,
+       "A12": 9,
+       "A13": 4,
+       "A14": 6,
+       "A15": 5,
+       "A16": 14,
+       "dac": 16,
+       "funcodec": 20,
+       "speech_tokenizer": 18
+      },
+      "mailabs_narrators": 1
+     },
+     {
+      "fold": 3,
+      "n": 180,
+      "real": 94,
+      "fake": 86,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 60,
+        "fake": 52
+       },
+       "CodecFake": {
+        "real": 34,
+        "fake": 34
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 3,
+       "A10": 11,
+       "A11": 5,
+       "A12": 5,
+       "A13": 7,
+       "A14": 12,
+       "A15": 6,
+       "A16": 3,
+       "dac": 11,
+       "funcodec": 15,
+       "speech_tokenizer": 8
+      },
+      "mailabs_narrators": 0
+     },
+     {
+      "fold": 4,
+      "n": 202,
+      "real": 107,
+      "fake": 95,
+      "per_dataset": {
+       "ASVspoof5": {
+        "real": 56,
+        "fake": 44
+       },
+       "CodecFake": {
+        "real": 51,
+        "fake": 51
+       },
+       "M-AILABS": {
+        "real": 0,
+        "fake": 0
+       }
+      },
+      "fakes_per_generator": {
+       "A09": 6,
+       "A10": 5,
+       "A11": 6,
+       "A12": 8,
+       "A13": 4,
+       "A14": 4,
+       "A15": 7,
+       "A16": 4,
+       "dac": 19,
+       "funcodec": 16,
+       "speech_tokenizer": 16
+      },
+      "mailabs_narrators": 0
+     }
+    ]
+   }
+  ],
+  "adjusted_rand_index": {
+   "repeat0_vs_repeat1": 0.051,
+   "repeat0_vs_repeat2": 0.0612,
+   "repeat1_vs_repeat2": 0.0407
+  },
+  "flag_folds_with_zero_fakes_of_a_generator": [],
+  "flag_folds_without_mailabs": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "B": {
+  "B1": {
+   "source_groups": 255,
+   "clips_per_source_group": {
+    "2": 255
+   },
+   "source_groups_not_1real_1fake": 0,
+   "pairs_per_codec": {
+    "dac": 85,
+    "funcodec": 85,
+    "speech_tokenizer": 85
+   },
+   "speakers_per_codec": {
+    "dac": 49,
+    "funcodec": 48,
+    "speech_tokenizer": 47
+   },
+   "speakers_shared_between_codec_pairs": {
+    "dac&funcodec": 31,
+    "dac&speech_tokenizer": 31,
+    "funcodec&speech_tokenizer": 31
+   },
+   "speakers_in_all_three_codecs": 22,
+   "speakers_total": 73
+  },
+  "B2": {
+   "dac": {
+    "test": {
+     "real": 85,
+     "fake": 85
+    },
+    "test_speakers": 49,
+    "training_candidates_clips": 340,
+    "training_remaining_clips": 120,
+    "training_remaining_per_other_codec": {
+     "funcodec": {
+      "real": 28,
+      "fake": 28
+     },
+     "speech_tokenizer": {
+      "real": 32,
+      "fake": 32
+     }
+    },
+    "pct_codecfake_training_removed": 64.7,
+    "pct_of_all_codecfake_pool_removed_or_held_out": 76.5
+   },
+   "funcodec": {
+    "test": {
+     "real": 85,
+     "fake": 85
+    },
+    "test_speakers": 48,
+    "training_candidates_clips": 340,
+    "training_remaining_clips": 122,
+    "training_remaining_per_other_codec": {
+     "dac": {
+      "real": 31,
+      "fake": 31
+     },
+     "speech_tokenizer": {
+      "real": 30,
+      "fake": 30
+     }
+    },
+    "pct_codecfake_training_removed": 64.1,
+    "pct_of_all_codecfake_pool_removed_or_held_out": 76.1
+   },
+   "speech_tokenizer": {
+    "test": {
+     "real": 85,
+     "fake": 85
+    },
+    "test_speakers": 47,
+    "training_candidates_clips": 340,
+    "training_remaining_clips": 100,
+    "training_remaining_per_other_codec": {
+     "dac": {
+      "real": 25,
+      "fake": 25
+     },
+     "funcodec": {
+      "real": 25,
+      "fake": 25
+     }
+    },
+    "pct_codecfake_training_removed": 70.6,
+    "pct_of_all_codecfake_pool_removed_or_held_out": 80.4
+   }
+  },
+  "B3": {
+   "dac": {
+    "per_fold": [
+     {
+      "fold": 0,
+      "test_pairs": 16,
+      "train_pairs_per_other_codec": {
+       "funcodec": 64,
+       "speech_tokenizer": 64
+      },
+      "train_clips": 256
+     },
+     {
+      "fold": 1,
+      "test_pairs": 26,
+      "train_pairs_per_other_codec": {
+       "funcodec": 65,
+       "speech_tokenizer": 62
+      },
+      "train_clips": 254
+     },
+     {
+      "fold": 2,
+      "test_pairs": 12,
+      "train_pairs_per_other_codec": {
+       "funcodec": 74,
+       "speech_tokenizer": 74
+      },
+      "train_clips": 296
+     },
+     {
+      "fold": 3,
+      "test_pairs": 9,
+      "train_pairs_per_other_codec": {
+       "funcodec": 78,
+       "speech_tokenizer": 75
+      },
+      "train_clips": 306
+     },
+     {
+      "fold": 4,
+      "test_pairs": 22,
+      "train_pairs_per_other_codec": {
+       "funcodec": 59,
+       "speech_tokenizer": 65
+      },
+      "train_clips": 248
+     }
+    ],
+    "test_pairs_pooled": 85,
+    "mean_train_clips": 272.0,
+    "min_test_pairs_fold": 9,
+    "max_test_pairs_fold": 26
+   },
+   "funcodec": {
+    "per_fold": [
+     {
+      "fold": 0,
+      "test_pairs": 21,
+      "train_pairs_per_other_codec": {
+       "dac": 69,
+       "speech_tokenizer": 64
+      },
+      "train_clips": 266
+     },
+     {
+      "fold": 1,
+      "test_pairs": 20,
+      "train_pairs_per_other_codec": {
+       "dac": 59,
+       "speech_tokenizer": 62
+      },
+      "train_clips": 242
+     },
+     {
+      "fold": 2,
+      "test_pairs": 11,
+      "train_pairs_per_other_codec": {
+       "dac": 73,
+       "speech_tokenizer": 74
+      },
+      "train_clips": 294
+     },
+     {
+      "fold": 3,
+      "test_pairs": 7,
+      "train_pairs_per_other_codec": {
+       "dac": 76,
+       "speech_tokenizer": 75
+      },
+      "train_clips": 302
+     },
+     {
+      "fold": 4,
+      "test_pairs": 26,
+      "train_pairs_per_other_codec": {
+       "dac": 63,
+       "speech_tokenizer": 65
+      },
+      "train_clips": 256
+     }
+    ],
+    "test_pairs_pooled": 85,
+    "mean_train_clips": 272.0,
+    "min_test_pairs_fold": 7,
+    "max_test_pairs_fold": 26
+   },
+   "speech_tokenizer": {
+    "per_fold": [
+     {
+      "fold": 0,
+      "test_pairs": 21,
+      "train_pairs_per_other_codec": {
+       "dac": 69,
+       "funcodec": 64
+      },
+      "train_clips": 266
+     },
+     {
+      "fold": 1,
+      "test_pairs": 23,
+      "train_pairs_per_other_codec": {
+       "dac": 59,
+       "funcodec": 65
+      },
+      "train_clips": 248
+     },
+     {
+      "fold": 2,
+      "test_pairs": 11,
+      "train_pairs_per_other_codec": {
+       "dac": 73,
+       "funcodec": 74
+      },
+      "train_clips": 294
+     },
+     {
+      "fold": 3,
+      "test_pairs": 10,
+      "train_pairs_per_other_codec": {
+       "dac": 76,
+       "funcodec": 78
+      },
+      "train_clips": 308
+     },
+     {
+      "fold": 4,
+      "test_pairs": 20,
+      "train_pairs_per_other_codec": {
+       "dac": 63,
+       "funcodec": 59
+      },
+      "train_clips": 244
+     }
+    ],
+    "test_pairs_pooled": 85,
+    "mean_train_clips": 272.0,
+    "min_test_pairs_fold": 10,
+    "max_test_pairs_fold": 23
+   }
+  },
+  "B4": {
+   "A09": {
+    "test_fakes_pooled": 30,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 3,
+    "test_fakes_per_fold_max": 10,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 384.0,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 10
+      },
+      "train": {
+       "real": 209,
+       "fake": 176
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 5
+      },
+      "train": {
+       "real": 200,
+       "fake": 187
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 7
+      },
+      "train": {
+       "real": 203,
+       "fake": 179
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 5
+      },
+      "train": {
+       "real": 208,
+       "fake": 176
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 3
+      },
+      "train": {
+       "real": 200,
+       "fake": 182
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A10": {
+    "test_fakes_pooled": 35,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 5,
+    "test_fakes_per_fold_max": 11,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 380.0,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 11
+      },
+      "train": {
+       "real": 209,
+       "fake": 172
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 6
+      },
+      "train": {
+       "real": 200,
+       "fake": 183
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 5
+      },
+      "train": {
+       "real": 203,
+       "fake": 172
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 6
+      },
+      "train": {
+       "real": 208,
+       "fake": 172
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 7
+      },
+      "train": {
+       "real": 200,
+       "fake": 181
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A11": {
+    "test_fakes_pooled": 31,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 2,
+    "test_fakes_per_fold_max": 11,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 383.2,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 5
+      },
+      "train": {
+       "real": 209,
+       "fake": 170
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 11
+      },
+      "train": {
+       "real": 200,
+       "fake": 192
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 2
+      },
+      "train": {
+       "real": 203,
+       "fake": 173
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 6
+      },
+      "train": {
+       "real": 208,
+       "fake": 176
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 7
+      },
+      "train": {
+       "real": 200,
+       "fake": 185
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A12": {
+    "test_fakes_pooled": 32,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 5,
+    "test_fakes_per_fold_max": 9,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 382.4,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 8
+      },
+      "train": {
+       "real": 209,
+       "fake": 172
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 5
+      },
+      "train": {
+       "real": 200,
+       "fake": 185
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 5
+      },
+      "train": {
+       "real": 203,
+       "fake": 175
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 5
+      },
+      "train": {
+       "real": 208,
+       "fake": 174
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 9
+      },
+      "train": {
+       "real": 200,
+       "fake": 186
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A13": {
+    "test_fakes_pooled": 30,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 3,
+    "test_fakes_per_fold_max": 9,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 384.0,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 6
+      },
+      "train": {
+       "real": 209,
+       "fake": 172
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 3
+      },
+      "train": {
+       "real": 200,
+       "fake": 185
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 9
+      },
+      "train": {
+       "real": 203,
+       "fake": 181
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 8
+      },
+      "train": {
+       "real": 208,
+       "fake": 179
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 4
+      },
+      "train": {
+       "real": 200,
+       "fake": 183
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A14": {
+    "test_fakes_pooled": 36,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 4,
+    "test_fakes_per_fold_max": 9,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 379.2,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 9
+      },
+      "train": {
+       "real": 209,
+       "fake": 169
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 4
+      },
+      "train": {
+       "real": 200,
+       "fake": 180
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 9
+      },
+      "train": {
+       "real": 203,
+       "fake": 175
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 9
+      },
+      "train": {
+       "real": 208,
+       "fake": 174
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 5
+      },
+      "train": {
+       "real": 200,
+       "fake": 178
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A15": {
+    "test_fakes_pooled": 32,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 4,
+    "test_fakes_per_fold_max": 10,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 382.4,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 7
+      },
+      "train": {
+       "real": 209,
+       "fake": 171
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 6
+      },
+      "train": {
+       "real": 200,
+       "fake": 186
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 5
+      },
+      "train": {
+       "real": 203,
+       "fake": 175
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 10
+      },
+      "train": {
+       "real": 208,
+       "fake": 179
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 4
+      },
+      "train": {
+       "real": 200,
+       "fake": 181
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   },
+   "A16": {
+    "test_fakes_pooled": 29,
+    "test_real_pooled": 255,
+    "test_fakes_per_fold_min": 3,
+    "test_fakes_per_fold_max": 11,
+    "test_real_per_fold_min": 46,
+    "test_real_per_fold_max": 55,
+    "train_clips_mean": 384.8,
+    "speaker_or_source_overlap_total": 0,
+    "per_fold": [
+     {
+      "fold": 0,
+      "test": {
+       "real": 46,
+       "fake": 3
+      },
+      "train": {
+       "real": 209,
+       "fake": 170
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 1,
+      "test": {
+       "real": 55,
+       "fake": 3
+      },
+      "train": {
+       "real": 200,
+       "fake": 186
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 2,
+      "test": {
+       "real": 52,
+       "fake": 11
+      },
+      "train": {
+       "real": 203,
+       "fake": 184
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 3,
+      "test": {
+       "real": 47,
+       "fake": 5
+      },
+      "train": {
+       "real": 208,
+       "fake": 177
+      },
+      "speaker_or_source_overlap": 0
+     },
+     {
+      "fold": 4,
+      "test": {
+       "real": 55,
+       "fake": 7
+      },
+      "train": {
+       "real": 200,
+       "fake": 187
+      },
+      "speaker_or_source_overlap": 0
+     }
+    ]
+   }
+  },
+  "B_assumption": "Clips of the other datasets (ASVspoof5/M-AILABS for B2-B3, CodecFake/M-AILABS for B4) may be added to training as-is: speaker nodes are dataset-namespaced, so a speaker id never links two corpora. Cross-corpus identity is NOT established (see C3/C4).",
+  "B_seed": 20261219
+ },
+ "C": {
+  "C1": {
+   "ASVspoof5->CodecFake": {
+    "source": {
+     "real": 255,
+     "fake": 255
+    },
+    "target": {
+     "real": 255,
+     "fake": 255
+    }
+   },
+   "CodecFake->ASVspoof5": {
+    "source": {
+     "real": 255,
+     "fake": 255
+    },
+    "target": {
+     "real": 255,
+     "fake": 255
+    }
+   },
+   "M-AILABS_real_only_false_alarm_target": {
+    "real": 240,
+    "fake": 0
+   },
+   "M-AILABS_narrators": 3
+  },
+  "C2": {
+   "audio_sha256_shared_across_datasets": 0,
+   "audio_sha256_duplicated_within_pool": 0
+  },
+  "C3": {
+   "raw_speaker_ids_in_more_than_one_dataset": 0,
+   "ids_and_datasets": {},
+   "note": "Equal ids across corpora may be coincidental; equality is not identity."
+  },
+  "C4": {
+   "master_manifest_columns": [
+    "uid",
+    "dataset",
+    "label",
+    "label_binary",
+    "audio_path",
+    "audio_sha256",
+    "sample_id",
+    "source_group_id",
+    "speaker_group_id",
+    "speaker_id",
+    "generator_or_attack",
+    "language",
+    "pair_id",
+    "source_id",
+    "crop_policy",
+    "qa_flags",
+    "manual_excess_silence",
+    "source_sha256",
+    "source_manifest_path",
+    "source_manifest_row"
+   ],
+   "fields_nonempty": {
+    "ASVspoof5 bonafide": {
+     "uid": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "dataset": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "label": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "label_binary": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "audio_path": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "audio_sha256": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "sample_id": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "source_group_id": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "speaker_group_id": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "speaker_id": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "generator_or_attack": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "source_id": {
+      "nonempty": 255,
+      "distinct": 255
+     },
+     "crop_policy": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "source_manifest_path": {
+      "nonempty": 255,
+      "distinct": 1
+     },
+     "source_manifest_row": {
+      "nonempty": 255,
+      "distinct": 255
+     }
+    },
+    "M-AILABS": {
+     "uid": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "dataset": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "label": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "label_binary": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "audio_path": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "audio_sha256": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "sample_id": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "source_group_id": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "speaker_group_id": {
+      "nonempty": 240,
+      "distinct": 3
+     },
+     "speaker_id": {
+      "nonempty": 240,
+      "distinct": 3
+     },
+     "generator_or_attack": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "language": {
+      "nonempty": 240,
+      "distinct": 2
+     },
+     "source_id": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "crop_policy": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "qa_flags": {
+      "nonempty": 12,
+      "distinct": 3
+     },
+     "source_sha256": {
+      "nonempty": 240,
+      "distinct": 240
+     },
+     "source_manifest_path": {
+      "nonempty": 240,
+      "distinct": 1
+     },
+     "source_manifest_row": {
+      "nonempty": 240,
+      "distinct": 240
+     }
+    }
+   },
+   "provenance_keyword_columns_in_master": [],
+   "provenance_keyword_columns_in_crop_manifests": [
+    "book"
+   ],
+   "mailabs_narrators_in_pool": 3,
+   "mailabs_book_like_prefixes_in_pool_inferred_from_filename": 24,
+   "asvspoof5_bonafide_clips_in_pool": 255,
+   "asvspoof5_bonafide_speaker_ids_in_pool": 255,
+   "asvspoof5_bonafide_source_sha256_nonempty": 0,
+   "mailabs_source_sha256_nonempty": 240,
+   "reader_overlap_asvspoof5_vs_mailabs_determinable_locally": false,
+   "reader_overlap_reasoning": "ASVspoof5 bonafide rows carry an anonymised speaker code and no reader/book/URL/source hash (source_sha256 non-empty for 0 of 255); M-AILABS rows carry a narrator name and a book-like filename but no mapping to ASVspoof5 codes exists locally. Explicit provenance columns found: ['book']."
+  }
+ },
+ "verdicts": {
+  "A": {
+   "verdict": "FEASIBLE_WITH_LIMITS",
+   "reason": "8 of 15 folds have no M-AILABS (only 3 narrators in the pool)"
+  },
+  "P1a": {
+   "verdict": "FEASIBLE_WITH_LIMITS",
+   "reason": "B2 strict loses up to 70.6% of CodecFake training data (min Real pairs left per other codec 25); B3 keeps speaker separation"
+  },
+  "P1a_variant": {
+   "verdict": "B3",
+   "reason": "mean training clips B2 strict 114 vs B3 272 per held-out codec (both keep speakers disjoint by construction; B3 trains 5 models per codec)"
+  },
+  "P1b": {
+   "verdict": "FEASIBLE_WITH_LIMITS",
+   "reason": "0 overlaps, but few test fakes per system (pooled min 29, per-fold min 2); report counts and treat per-system EER as high variance"
+  },
+  "P2": {
+   "verdict": "FEASIBLE_WITH_LIMITS",
+   "reason": "counts support both directions; ASVspoof5-Real vs M-AILABS reader overlap cannot be determined from local metadata"
+  }
+ }
+}
