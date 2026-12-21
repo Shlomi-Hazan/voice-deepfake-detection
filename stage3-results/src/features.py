@@ -111,6 +111,7 @@ class CQCCMeanStd(FeatureExtractor):
     def config(self):
         import librosa
         import scipy
+        import soxr
         return {"sr_hz": self.sr, "transform": "librosa.vqt", "vqt": self.vqt_kwargs(), "fmax_hz": self.sr / 2,
                 "n_octaves": self.n_octaves, "log": f"ln(|X|^2 + {self.eps})",
                 "uniform_resampling": {"d": self.d, "step_hz": self.fmin / self.d, "range": "lowest..highest centre",
@@ -118,7 +119,8 @@ class CQCCMeanStd(FeatureExtractor):
                 "dct": "type II, orthonormal", "coefficients": f"C0..C{self.n_coeff - 1}", "deltas": None,
                 "aggregation": f"{self.n_coeff} CQCC means + {self.n_coeff} CQCC standard deviations (ddof=0)",
                 "feature_dtype": "float32", "preprocessing": "librosa.load(sr=16000, mono=True) only",
-                "librosa": librosa.__version__, "scipy": scipy.__version__}
+                "librosa": librosa.__version__, "scipy": scipy.__version__,
+                "soxr": soxr.__version__}
 
     def frequencies(self):
         import librosa

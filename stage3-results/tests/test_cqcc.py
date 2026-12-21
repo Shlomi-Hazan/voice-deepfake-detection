@@ -105,11 +105,22 @@ class TestCQCC(unittest.TestCase):
 
     def test_config_and_cache_key(self):
         c = self.ex.config()
-        for k in ("vqt", "uniform_resampling", "librosa", "scipy", "coefficients", "aggregation"):
+        for k in ("vqt", "uniform_resampling", "librosa", "scipy", "soxr", "coefficients", "aggregation"):
             self.assertIn(k, c)
         self.assertIsNone(c["deltas"])
         self.assertNotEqual(self.ex.key(), features.MFCCMeanStd().key())
         self.assertNotEqual(self.ex.key(), features.CQCCMeanStd(d=8).key())
+
+    def test_cache_key_changes_with_the_recorded_soxr_version(self):
+        import soxr
+        from unittest import mock
+        self.assertEqual(self.ex.config()["soxr"], soxr.__version__)
+        before = self.ex.key()
+        with mock.patch.object(soxr, "__version__", soxr.__version__ + ".test"):
+            self.assertEqual(self.ex.config()["soxr"], soxr.__version__)
+            changed = self.ex.key()
+        self.assertNotEqual(before, changed)
+        self.assertEqual(self.ex.key(), before)
 
 
 class TestCQCCDefinition(unittest.TestCase):
