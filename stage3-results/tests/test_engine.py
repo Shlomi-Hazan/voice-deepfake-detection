@@ -311,6 +311,36 @@ class TestEvaluation(Base):
         self.assertIn(eb["dominant"], ("miss", "false_alarm", "balanced"))
 
 
+class TestBookOf(unittest.TestCase):
+    """Post-run reporting correction: the book is the text before the first ``_<number>_``."""
+
+    def test_plain_and_multi_word_titles(self):
+        self.assertEqual(evaluation.book_of("M-AILABS:book_a_21_f000001.wav"), "book_a")
+        self.assertEqual(evaluation.book_of("M-AILABS:long_title_book_07_f000123.wav"), "long_title_book")
+        self.assertEqual(evaluation.book_of("booktitle_3_f000009.wav"), "booktitle")
+
+    def test_extra_tokens_between_chapter_and_frame(self):
+        # the form <book>_<chapter>_<token>_<token>_f<frame>.wav, which the old suffix rule left whole
+        self.assertEqual(evaluation.book_of("M-AILABS:somebook_03_reader_64kb_f000011.wav"), "somebook")
+        self.assertEqual(evaluation.book_of("M-AILABS:somebook_12_reader_64kb_f000106.wav"), "somebook")
+
+    def test_name_without_a_chapter_number_is_returned_whole(self):
+        self.assertEqual(evaluation.book_of("M-AILABS:0_5.wav"), "0_5.wav")
+
+    def test_per_book_false_alarms_group_both_name_forms(self):
+        names = ["somebook_02_reader_64kb_f000001.wav", "somebook_10_reader_64kb_f000002.wav",
+                 "other_book_05_f000003.wav", "other_book_06_f000004.wav", "other_book_06_f000005.wav"]
+        sub = pd.DataFrame({"dataset": "M-AILABS", "label_binary": 0, "generator": "bonafide",
+                            "speaker_id": "narrator_x", "source_group_id": [f"M-AILABS:{n}" for n in names],
+                            "aligned": [0.5, -0.5, 0.1, -0.1, -0.2], "aligned_iqr": [0.5, -0.5, 0.1, -0.1, -0.2]})
+        by_book = evaluation.clip_level_metrics(sub)["mailabs_false_alarm_by_book"]
+        self.assertEqual(sorted(by_book), ["other_book", "somebook"])
+        self.assertEqual((by_book["somebook"]["k"], by_book["somebook"]["n"]), (1, 2))
+        self.assertEqual((by_book["other_book"]["k"], by_book["other_book"]["n"]), (1, 3))
+        per_nb = evaluation.appendix_c_metrics(sub)["mailabs_real_flagged_per_narrator_book"]
+        self.assertEqual(sorted(per_nb), ["narrator_x / other_book", "narrator_x / somebook"])
+
+
 class TestProtocolPaths(Base):
     def test_p1a_p1b_p2_run_end_to_end(self):
         for protocol, tasks in (("p1a", splits.p1a_tasks(self.pool, splits.generate_p1a(self.pool))[:5]),
