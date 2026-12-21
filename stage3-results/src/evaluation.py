@@ -86,13 +86,21 @@ def unit_eers(rows, score: str = "aligned") -> dict:
         out[u] = (M._undefined("IQR of the Real training scores undefined in at least one fold", g["label_binary"])
                   if np.isnan(s).any() else M.eer_metric(g["label_binary"].to_numpy(), s))
     return out
-_BOOK_SUFFIX = re.compile(r"_\d+_f\d+\.wav$")
+_BOOK_PREFIX = re.compile(r"^(.+?)_\d+_")
 
 
 def book_of(source_group_id: str) -> str:
-    """Book inferred from the M-AILABS source file name (no explicit book column exists in the pool)."""
+    """Book inferred from the M-AILABS source file name (no explicit book column exists in the pool).
+
+    The book is the text before the first ``_<number>_``. Most names have the form
+    ``<book>_<chapter>_f<frame>.wav``, but some carry extra tokens between the chapter and the frame
+    (``<book>_<chapter>_<token>_<token>_f<frame>.wav``), which a fixed-suffix rule does not remove.
+    A name without ``_<number>_`` is returned whole, as under the earlier rule. Used for descriptive
+    per-book reporting only (post-run reporting correction, contract section 12).
+    """
     name = source_group_id.split(":", 1)[-1]
-    return _BOOK_SUFFIX.sub("", name)
+    m = _BOOK_PREFIX.match(name)
+    return m.group(1) if m else name
 
 
 def _eer_iqr(y, a_iqr) -> M.Metric:
