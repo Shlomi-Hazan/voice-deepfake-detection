@@ -13,10 +13,10 @@ Governing document: [`stage2-design/evaluation-contract.en.md`](../stage2-design
 | `configs/protocol_hashes.json` | SHA-256 of every fold assignment (hashes only, no uids); mirrors contract section 11 |
 | `configs/environment-splits.yml` | Environment in which the assignments reproduce (split generation only) |
 | `src/metrics.py` | EER/AUC with explicit undefined results, thresholds, alignment, paired component-level bootstrap |
-| `src/features.py`, `src/models.py` | Feature extractors (MFCC for M0, CQCC for M1, frozen wav2vec 2.0 for M2/M3) + cache (git-ignored, under `OUTPUT_DIR`); model registry (M0, M1, M2) |
+| `src/features.py`, `src/models.py` | Feature extractors (MFCC for M0, CQCC for M1, frozen wav2vec 2.0 for M2/M3) + cache (git-ignored, under `OUTPUT_DIR`); model registry (M0, M1, M2, M3) |
 | `src/engine.py`, `src/evaluation.py` | Inner grouped CV, tuning, fold-local thresholds, scored tables, saved run records; protocol-level metrics |
 | `src/m0_historical.py`, `src/run_experiment.py` | Entry point with the two M0 modes below |
-| `tests/test_splits.py`, `test_metrics.py`, `test_engine.py`, `test_bootstrap.py`, `test_cqcc.py`, `test_wav2vec2.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
+| `tests/test_splits.py`, `test_metrics.py`, `test_engine.py`, `test_bootstrap.py`, `test_cqcc.py`, `test_wav2vec2.py`, `test_ocsvm.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
 
 ### Reproducing the fold assignments
 
@@ -58,6 +58,9 @@ python stage3-results/src/run_experiment.py stage3 --model M1 --protocol p0cv --
 #    Hugging Face cache outside the repo), then extract on CPU (~3 min for 1,260 clips, then cached)
 python stage3-results/src/run_experiment.py fetch-checkpoint --model M2
 python stage3-results/src/run_experiment.py stage3 --model M2 --protocol p0cv --smoke
+# 5) M3 (OC-Pure One-Class SVM on the M2 features): reads the complete M2 cache, never extracts; it stops if
+#    that cache is missing (run step 4 first on a new machine)
+python stage3-results/src/run_experiment.py stage3 --model M3 --protocol all --smoke
 # Tests (torch is not needed; the checkpoint checks on synthetic audio run with W2V2_INTEGRATION=1)
 python -m unittest discover -s stage3-results/tests
 ```
@@ -67,3 +70,5 @@ Inner-CV assignments are produced in the experiment environment and are not hash
 The M1 extractor (`features.CQCCMeanStd`) is a Python CQCC implementation adapted from Todisco et al. (2017), not an exact reproduction; its parameters and the differences from the paper are listed in its docstring and in contract section 12. Teaching notebook: `notebooks/02_m1_cqcc.ipynb` (exploration only; no reported number comes from it).
 
 The M2 extractor (`features.Wav2Vec2LayerAvgMeanStd`) uses `facebook/wav2vec2-base` at a pinned revision (file SHA-256s checked at load), the checkpoint's own processor normalisation, the equal-weight average of Transformer layers 1-12 and mean + std (ddof 0) pooling, 1,536-d float32, on CPU with fixed threads and batch size 1. M3 reuses exactly these cached features. Parameters: its docstring and contract section 12. Attribution: `EXTERNAL_SOURCES.md`. Teaching notebook: `notebooks/03_m2_wav2vec2.ipynb`.
+
+M3 (OC-Pure, `models.M3_STAGE3`) is `OCPureSVM` on exactly the M2 features: StandardScaler and a One-Class SVM (RBF, `nu = 0.05`, `gamma = "scale"`, other scikit-learn defaults) fitted on Real training rows only, with no tuning; spoof score = `-decision_function`. Its threshold is the 95th percentile of the pooled held-out Real scores of an inner grouped CV on the Real training clips. This targets about 5% false alarms on that inner-OOF Real training-score distribution; it does not guarantee a 5% false-alarm rate on unseen evaluation data. Details: contract section 12. Teaching notebook: `notebooks/04_m3_ocsvm.ipynb`.

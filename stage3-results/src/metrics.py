@@ -114,17 +114,22 @@ def eer_point_threshold(y, s) -> float:
     return float(thr[int(np.argmin(gap))])
 
 
+def real_quantile_min_count(q=REAL_QUANTILE) -> int:
+    """Fewest Real scores for which the q-quantile is not an extrapolated endpoint: ceil(1 / (1 - q)) = 20 at q = 0.95."""
+    return math.ceil(1.0 / (1.0 - q))
+
+
 def real_quantile_threshold(real_scores, q=REAL_QUANTILE) -> float:
-    """Real-only rule (OC-Pure): the q-quantile of held-out Real spoof scores (linear interpolation)."""
+    """Real-only rule (OC-Pure): the q-quantile of held-out Real spoof scores (``np.quantile``, method "linear")."""
     s = np.asarray(real_scores, dtype=float)
-    need = math.ceil(1.0 / (1.0 - q))
+    need = real_quantile_min_count(q)
     if s.size < need:
         raise Undefined(f"Real quantile threshold undefined: {s.size} Real scores < {need} needed for q={q}")
     if not np.all(np.isfinite(s)):
         raise Undefined("Real quantile threshold undefined: non-finite scores")
     if np.unique(s).size < 2:
         raise Undefined("Real quantile threshold undefined: degenerate Real scores")
-    return float(np.quantile(s, q))
+    return float(np.quantile(s, q, method="linear"))
 
 
 def real_iqr(real_scores) -> float:

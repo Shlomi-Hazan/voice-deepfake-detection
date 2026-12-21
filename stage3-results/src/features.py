@@ -362,10 +362,30 @@ def matrix_sha256(X: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(X, dtype=np.float32).tobytes()).hexdigest()
 
 
-def build_matrix(pool, extractor: FeatureExtractor, data_dir, cache_dir=None) -> np.ndarray:
-    """Feature matrix aligned with the rows of ``pool`` (float32). Missing audio is an error."""
+class FeatureCacheIncomplete(RuntimeError):
+    """``require_cached=True`` and the cache entry of this extractor key is missing, incomplete or inconsistent."""
+
+
+def build_matrix(pool, extractor: FeatureExtractor, data_dir, cache_dir=None, *, require_cached: bool = False,
+                 stats: dict | None = None) -> np.ndarray:
+    """Feature matrix aligned with the rows of ``pool`` (float32). Missing audio is an error.
+
+    ``require_cached=True`` (M3, which reuses the M2 representation): every clip must already be in the
+    cache entry of this extractor key, with one finite 1-D vector of a single dimension; otherwise
+    ``FeatureCacheIncomplete`` is raised and nothing is extracted. ``stats`` (optional) receives the
+    number of clips extracted and served from the cache.
+    """
     cache = FeatureCache(cache_dir) if cache_dir else None
     table = cache.load(extractor) if cache else {}
+    if require_cached:
+        where = f"{extractor.name}_{extractor.key()}"
+        missing = sum(sha not in table for sha in pool["audio_sha256"])
+        if not cache or missing:
+            raise FeatureCacheIncomplete(f"feature cache {where}: {missing if cache else len(pool)} of {len(pool)} clips "
+                                         "missing; populate it with the M2 extraction (stage3 --model M2) first")
+        vecs = [np.asarray(table[sha]) for sha in pool["audio_sha256"]]
+        if len({v.shape for v in vecs}) != 1 or vecs[0].ndim != 1 or not all(np.isfinite(v).all() for v in vecs):
+            raise FeatureCacheIncomplete(f"feature cache {where}: inconsistent or non-finite vectors")
     new = 0
     for sha, rel in zip(pool["audio_sha256"], pool["audio_path"]):
         if sha in table:
@@ -380,5 +400,7 @@ def build_matrix(pool, extractor: FeatureExtractor, data_dir, cache_dir=None) ->
         new += 1
     if cache and new:
         cache.save(extractor, table)
+    if stats is not None:
+        stats.update({"extracted": new, "from_cache": int(len(pool) - new)})
     X = np.vstack([table[s] for s in pool["audio_sha256"]]).astype(np.float32)
     return X

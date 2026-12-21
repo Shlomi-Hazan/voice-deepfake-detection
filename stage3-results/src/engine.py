@@ -77,9 +77,29 @@ class TaskRecord:
     group: str = ""
     n_oof_real: int = 0                 # Real out-of-fold scores behind tau (and the IQR)
     n_oof_fake: int = 0                 # Fake out-of-fold scores behind tau (0 for one-class models)
+    n_train_real: int = 0               # Real clips in the outer-training part (n_train is the whole population)
+    n_fit_final: int = 0                # rows actually passed to the final fit (Real only for one-class models)
+    n_oof_real_by_dataset: dict | None = None   # counts only: Real OOF scores per dataset
+    fit_info: dict | None = None        # descriptive facts of the final fitted model (one-class: gamma, support vectors)
+    oof_real_stats_by_dataset: dict | None = None   # one-class only: n, median, IQR of Real OOF scores per dataset
 
     def to_dict(self):
         return self.__dict__.copy()
+
+
+def real_oof_stats_by_dataset(scores, datasets) -> dict:
+    """Descriptive per-dataset statistics of Real out-of-fold scores: count, median and IQR (q75 - q25).
+
+    Training-side diagnostics only; they never feed the threshold rule or any choice. The IQR uses
+    ``np.percentile`` (linear) like the pooled IQR and is None below 4 scores, as in ``metrics.real_iqr``.
+    """
+    scores, datasets = np.asarray(scores, dtype=float), np.asarray(datasets).astype(str)
+    out = {}
+    for ds in sorted(set(datasets)):
+        s = scores[datasets == ds]
+        out[ds] = {"n": int(s.size), "median": float(np.median(s)),
+                   "iqr": float(np.percentile(s, 75) - np.percentile(s, 25)) if s.size >= 4 else None}
+    return out
 
 
 def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSpec, allowlist: DevelopmentAllowlist,
@@ -108,7 +128,9 @@ def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSp
         inner_eer, params, oof = best
         tau = M.eer_point_threshold(ytr, oof)
         real_oof = oof[ytr == 0]
+        real_datasets = sub["dataset"].to_numpy()[ytr == 0]
         final = spec.factory(**params).fit(Xtr, ytr)
+        n_fit = len(tr)
     elif spec.kind == "oneclass":
         if len(spec.grid) != 1:
             raise ValueError("one-class models need a fixed hyperparameter setting (no Fake-label selection)")
@@ -123,7 +145,9 @@ def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSp
             oof[held] = spec.factory(**params).fit(Xr[fit], None).score(Xr[held])
         tau = M.real_quantile_threshold(oof)
         real_oof = oof
+        real_datasets = sub["dataset"].to_numpy()
         final = spec.factory(**params).fit(Xr, None)
+        n_fit = len(real)
     else:
         raise ValueError(spec.kind)
     try:
@@ -149,7 +173,12 @@ def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSp
     record = TaskRecord(task.name, task.protocol, int(len(tr)), int(len(task.eval)), params, grid_results, float(tau),
                         iqr, iqr_reason, seed, assignment_hash(inner_uids, inner_folds), inner_eer,
                         group=group, n_oof_real=int(np.isfinite(real_oof).sum()),
-                        n_oof_fake=int(len(oof) - len(real_oof)))
+                        n_oof_fake=int(len(oof) - len(real_oof)), n_train_real=int((y[tr] == 0).sum()),
+                        n_fit_final=int(n_fit),
+                        n_oof_real_by_dataset={str(d): int(n) for d, n in zip(*np.unique(real_datasets, return_counts=True))},
+                        fit_info=final.fit_info() if hasattr(final, "fit_info") else None,
+                        oof_real_stats_by_dataset=real_oof_stats_by_dataset(real_oof, real_datasets)
+                        if spec.kind == "oneclass" else None)
     return pd.concat(frames, ignore_index=True), record
 
 
@@ -168,7 +197,10 @@ def group_of(task: splits.Task) -> tuple:
 def threshold_diagnostics(records) -> dict:
     """Per-task tau with the number of OOF scores behind it, and its spread per unit (no rule changes)."""
     per_task = {r.task: {"group": r.group, "tau": r.tau, "iqr": r.iqr, "iqr_undefined_reason": r.iqr_undefined_reason,
-                         "n_oof_real": r.n_oof_real, "n_oof_fake": r.n_oof_fake, "chosen_params": r.chosen_params}
+                         "n_oof_real": r.n_oof_real, "n_oof_fake": r.n_oof_fake, "chosen_params": r.chosen_params,
+                         "n_train": r.n_train, "n_train_real": r.n_train_real, "n_fit_final": r.n_fit_final,
+                         "n_oof_real_by_dataset": r.n_oof_real_by_dataset, "fit_info": r.fit_info,
+                         "oof_real_stats_by_dataset": r.oof_real_stats_by_dataset}
                 for r in records}
     by_group = {}
     for g in sorted({r.group for r in records}):
@@ -177,6 +209,30 @@ def threshold_diagnostics(records) -> dict:
                        "tau_mean": float(taus.mean()), "tau_sd": float(taus.std(ddof=1)) if taus.size > 1 else None}
     return {"per_task": per_task, "by_group": by_group,
             "note": "tau in raw score units of each fold's own model; stability across folds is descriptive"}
+
+
+def _selection_metadata(spec: ModelSpec, records) -> dict:
+    """How hyperparameters were set. Binary models: unchanged since S3.01. One-class: fixed, no tuning."""
+    if spec.kind == "binary":
+        return {"grid": [dict(g) for g in spec.grid], "metric": "inner-CV pooled OOF EER, ties keep the smaller C"}
+    model = spec.factory(**spec.grid[0])
+    return {
+        "grid": [dict(g) for g in spec.grid],
+        "tuning": "none: hyperparameters fixed in advance (contract section 8)",
+        "eer_based_selection": False, "metric": None,
+        "fake_labels_used": "only to exclude Fake rows from every fit; never in the scaler, the SVM, tau or any choice",
+        "estimator_params": model.estimator_params() if hasattr(model, "estimator_params") else None,
+        "threshold": {"rule": "quantile of pooled held-out Real inner-CV spoof scores", "q": M.REAL_QUANTILE,
+                      "numpy_quantile_method": "linear", "min_real_oof": M.real_quantile_min_count(),
+                      "target": "about 5% false alarms on the inner-OOF Real training-score distribution; "
+                                "no guarantee on unseen evaluation data"},
+        "fit_counts_per_task": {r.task: {"n_outer_train": r.n_train, "n_outer_train_real": r.n_train_real,
+                                         "n_fit_final": r.n_fit_final, "n_oof_real": r.n_oof_real} for r in records},
+        "real_oof_diagnostics_per_task": {
+            r.task: {"tau": r.tau, "pooled_iqr": r.iqr, "by_dataset": r.oof_real_stats_by_dataset} for r in records},
+        "real_oof_diagnostics_note": "descriptive statistics of Real-only training-side OOF scores; "
+                                     "never used for the threshold rule or any choice",
+    }
 
 
 @dataclass
@@ -225,7 +281,7 @@ def run_experiment(pool, X, tasks, spec: ModelSpec, allowlist, *, label: str, pr
                        "oneclass": "95th percentile of held-out Real inner-CV scores (Real-only)",
                        "alignment": "aligned = raw - tau_fold; decisions at aligned >= 0",
                        "iqr_sensitivity": "aligned / IQR(inner-OOF Real training scores of the same fold)"},
-        "selection": {"grid": [dict(g) for g in spec.grid], "metric": "inner-CV pooled OOF EER, ties keep the smaller C"},
+        "selection": _selection_metadata(spec, records),
         "chosen_per_task": {r.task: r.chosen_params for r in records},
         "environment": splits.versions(), "git": git_info(),
     }

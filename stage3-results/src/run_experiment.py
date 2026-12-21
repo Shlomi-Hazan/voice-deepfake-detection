@@ -1,9 +1,9 @@
-"""Experiment entry point (shared engine; M0, M1, M2).
+"""Experiment entry point (shared engine; M0, M1, M2, M3).
 
 Two clearly separated modes for M0:
 
   m0-historical   Stage 1 configuration (Train -> Validation, C=1, predict_proba), then verify_m0.py.
-  stage3 --model {M0,M1,M2}
+  stage3 --model {M0,M1,M2,M3}
                   Evaluation Contract v1.0 rules: outer protocol, inner grouped CV, C from the grid,
                   threshold from training data, aligned pooling.  Use --smoke in S3.01: the output is
                   labelled "smoke", written to the git-ignored OUTPUT_DIR and its numbers are not results.
@@ -14,7 +14,9 @@ Usage (pinned experiment environment, DATA_DIR set):
     python stage3-results/src/run_experiment.py stage3 --model M1 --protocol p0cv --smoke
     python stage3-results/src/run_experiment.py fetch-checkpoint --model M2   # once: pinned wav2vec 2.0 files
     python stage3-results/src/run_experiment.py stage3 --model M2 --protocol p0cv --smoke
+    python stage3-results/src/run_experiment.py stage3 --model M3 --protocol all --smoke  # needs the complete M2 cache
 (``m0-stage3`` is kept as an alias of ``stage3 --model M0``.)
+M3 (OC-Pure) reuses the M2 feature cache and never extracts: if that cache is missing or incomplete it stops.
 """
 from __future__ import annotations
 
@@ -35,7 +37,7 @@ import m0_historical  # noqa: E402
 import splits  # noqa: E402
 from config import get_data_dir, get_output_dir  # noqa: E402
 from dev_data import load_development_pool  # noqa: E402
-from features import EXTRACTORS, build_matrix, matrix_sha256  # noqa: E402
+from features import EXTRACTORS, FeatureCacheIncomplete, build_matrix, matrix_sha256  # noqa: E402
 from sklearn.exceptions import ConvergenceWarning  # noqa: E402
 from models import REGISTRY  # noqa: E402
 
@@ -60,6 +62,14 @@ def _smoke_subset(protocol, tasks):
     return tasks
 
 
+def load_features(spec, pool, data_dir, cache_dir):
+    """Feature matrix of ``spec`` and extraction counts. Specs that reuse another model's cache never extract."""
+    extractor = EXTRACTORS[spec.features]()
+    stats = {}
+    X = build_matrix(pool, extractor, data_dir, cache_dir, require_cached=spec.requires_cached_features, stats=stats)
+    return X, extractor, stats
+
+
 def cmd_stage3(args) -> int:
     label = "smoke" if args.smoke else "stage3"
     if label == "stage3" and not args.i_know_this_is_a_full_run:
@@ -67,12 +77,15 @@ def cmd_stage3(args) -> int:
         return 2
     spec = REGISTRY[args.model]
     pool, allowlist = load_development_pool()
-    extractor = EXTRACTORS[spec.features]()
     t0 = time.time()
-    X = build_matrix(pool, extractor, get_data_dir(), get_output_dir() / "feature_cache")
+    try:
+        X, extractor, fstats = load_features(spec, pool, get_data_dir(), get_output_dir() / "feature_cache")
+    except FeatureCacheIncomplete as exc:
+        print(f"STOP: {args.model} reuses the {spec.features} cache and never extracts features. {exc}")
+        return 3
     feat_s = time.time() - t0
     print(f"features: {extractor.name} key {extractor.key()}, matrix {X.shape[0]} x {X.shape[1]} {X.dtype}, "
-          f"sha256 {matrix_sha256(X)}")
+          f"sha256 {matrix_sha256(X)}; extracted {fstats['extracted']}, from cache {fstats['from_cache']}")
     protocols = ("p0cv", "p1a", "p1b", "p2") if args.protocol == "all" else (args.protocol,)
     out_root = get_output_dir() / ("smoke" if args.smoke else "stage3_runs")
     status = 0
@@ -93,13 +106,17 @@ def cmd_stage3(args) -> int:
                                            extractor_info={"name": extractor.name, "key": extractor.key(), **extractor.config()},
                                            feature_sha256=matrix_sha256(X), protocol_assignments=assignments)
         n_conv = sum(issubclass(w.category, ConvergenceWarning) for w in caught)
+        other = sorted({w.category.__name__ for w in caught if not issubclass(w.category, ConvergenceWarning)})
         evals = evaluation.evaluate(protocol, result.table, bootstrap_B=SMOKE_B if args.smoke else M.DEFAULT_BOOTSTRAP_B,
                                     bootstrap_seed=splits.PRIMARY_SEED)
         evals["threshold_diagnostics"] = engine.threshold_diagnostics(result.records)
         folder = engine.save_run(result, out_root, evals)
-        problems = _plumbing_checks(protocol, tasks, result)
+        problems = _plumbing_checks(protocol, tasks, result, pool)
         print(f"[{label}] {protocol}: {len(tasks)} tasks, {len(result.table)} scored rows, run_id {result.config['run_id']}, "
-              f"{time.time() - t0:.1f}s, ConvergenceWarnings {n_conv} -> {'PASS' if not problems else 'FAIL'}")
+              f"{time.time() - t0:.1f}s, ConvergenceWarnings {n_conv}, other warnings {len(caught) - n_conv} {other} "
+              f"-> {'PASS' if not problems else 'FAIL'}")
+        if spec.kind == "oneclass":
+            _print_oneclass_diagnostics(result.records)
         for p in problems:
             print("   FAIL", p)
         status += len(problems)
@@ -110,8 +127,26 @@ def cmd_stage3(args) -> int:
     return 1 if status else 0
 
 
-def _plumbing_checks(protocol, tasks, result) -> list:
+def _print_oneclass_diagnostics(records) -> None:
+    """Threshold diagnostics only (training-fold Real scores): no detection metric is computed or printed."""
+    for r in records:
+        print(f"   {r.task}: outer train {r.n_train} (Real {r.n_train_real}), final fit {r.n_fit_final}, "
+              f"Real OOF {r.n_oof_real} {r.n_oof_real_by_dataset}, Fake OOF {r.n_oof_fake}, tau {r.tau:.6f}, "
+              f"IQR {r.iqr if r.iqr is None else round(r.iqr, 6)}, gamma {r.fit_info['gamma_value']:.3e}, "
+              f"support vectors {r.fit_info['n_support_vectors']}")
+        for ds, st in (r.oof_real_stats_by_dataset or {}).items():
+            iqr = "undefined (<4)" if st["iqr"] is None else f"{st['iqr']:.6f}"
+            print(f"      {ds}: Real OOF n {st['n']}, median {st['median']:.6f}, IQR {iqr}")
+
+
+def _plumbing_checks(protocol, tasks, result, pool=None) -> list:
     t, problems = result.table, []
+    if pool is not None and result.config["model"]["kind"] == "oneclass":
+        y = pool["label_binary"].to_numpy()
+        for task, r in zip(tasks, result.records):
+            n_real = int((y[task.train] == 0).sum())
+            if not (r.n_fit_final == r.n_train_real == r.n_oof_real == n_real) or r.n_oof_fake != 0:
+                problems.append(f"{r.task}: one-class fit/OOF counts do not equal the {n_real} Real training clips")
     if not np.isfinite(t["raw"]).all() or not np.isfinite(t["aligned"]).all():
         problems.append("non-finite scores")
     if not all(np.isfinite(r.tau) for r in result.records):
