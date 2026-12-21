@@ -10,8 +10,9 @@ Convention: ``score`` returns a spoof score, HIGHER = MORE LIKELY FAKE (label 1)
 Preprocessing (``StandardScaler``) lives INSIDE each model, so it is refit on exactly the rows
 given to ``fit`` and nothing else: the training part of the fold (Real rows only for one-class).
 
-Only M0 is registered in S3.01. ``OCPureSVM`` exists so the engine and its tests cover the
-one-class code path; M3 (OC-Pure on wav2vec 2.0 features) is not instantiated here.
+Registered: M0 (MFCC), M1 (CQCC) and M2 (frozen wav2vec 2.0), all with the same LR budget.
+``OCPureSVM`` exists so the engine and its tests cover the one-class code path; M3 (OC-Pure on
+the M2 features) is not instantiated here.
 """
 from __future__ import annotations
 
@@ -99,4 +100,7 @@ OC_PURE_ENGINE_SUPPORT = ModelSpec("OC-Pure(engine)", "oneclass", ({"nu": 0.05, 
 M1_STAGE3 = ModelSpec("M1", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
                       "inner_cv_eer", "inner_cv_eer_point", "cqcc_mean_std")   # same grid and inner-CV budget as M0
 
-REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3}       # M2-M4 are intentionally absent
+M2_STAGE3 = ModelSpec("M2", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
+                      "inner_cv_eer", "inner_cv_eer_point", "wav2vec2_base_l1-12avg_mean_std")  # same budget as M0/M1
+
+REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3, "M2": M2_STAGE3}       # M3 and M4 are intentionally absent

@@ -391,12 +391,16 @@ class TestSealedTest(unittest.TestCase):
             code = (SRC / f"{name}.py").read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"""["']test(\.csv)?["']|test\.csv""", code.replace("Internal Test file", "")), name)
 
-    def test_registry_has_only_m0_and_m1_with_the_same_budget(self):
-        self.assertEqual(set(models.REGISTRY), {"M0", "M1"})
-        m0, m1 = models.REGISTRY["M0"], models.REGISTRY["M1"]
-        self.assertEqual((m0.grid, m0.selection, m0.threshold_rule, m0.kind), (m1.grid, m1.selection, m1.threshold_rule, m1.kind))
-        self.assertEqual(m1.features, "cqcc_mean_std")
-        self.assertIn(m1.features, features.EXTRACTORS)
+    def test_registry_has_only_m0_m1_m2_with_the_same_budget(self):
+        self.assertEqual(set(models.REGISTRY), {"M0", "M1", "M2"})
+        m0 = models.REGISTRY["M0"]
+        for mid, feat in (("M1", "cqcc_mean_std"), ("M2", "wav2vec2_base_l1-12avg_mean_std")):
+            m = models.REGISTRY[mid]
+            self.assertEqual((m0.grid, m0.selection, m0.threshold_rule, m0.kind), (m.grid, m.selection, m.threshold_rule, m.kind))
+            self.assertEqual(m.features, feat)
+            self.assertIn(m.features, features.EXTRACTORS)
+        self.assertEqual(m0.features, "mfcc_mean_std")
+        self.assertEqual([g["C"] for g in m0.grid], [0.01, 0.1, 1.0, 10.0])
 
 
 if __name__ == "__main__":

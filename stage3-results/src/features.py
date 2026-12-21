@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -158,7 +159,178 @@ class CQCCMeanStd(FeatureExtractor):
         return np.concatenate([np.mean(cc, axis=1), np.std(cc, axis=1)])
 
 
-EXTRACTORS = {MFCCMeanStd.name: MFCCMeanStd, CQCCMeanStd.name: CQCCMeanStd}
+W2V2_MODEL_ID = "facebook/wav2vec2-base"                 # pretrained only, NOT the ASR-fine-tuned -960h
+W2V2_REVISION = "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8"  # Hugging Face commit of the model repo (main)
+# SHA-256 of the files read from that revision; verified at load time, so a changed file cannot pass.
+W2V2_FILE_SHA256 = {
+    "config.json": "4937977e24d12d1bba70cdce8709c3c04807a8e4ae8ddac4229c48c436ae99ae",
+    "preprocessor_config.json": "b225d617c025463b9e157e06afea8b90dc7078fc70b013c533328423e0486b4a",
+    "pytorch_model.bin": "3249fe98bfc62fcbc26067f724716a6ec49d12c4728a2af1df659013905dff21",
+}
+# Model-config overrides: no SpecAugment-style time/feature masking and no layerdrop at extraction.
+W2V2_CONFIG_OVERRIDES = {"apply_spec_augment": False, "mask_time_prob": 0.0, "mask_feature_prob": 0.0, "layerdrop": 0.0}
+
+
+def pool_layer_average_mean_std(hidden_states, layers) -> np.ndarray:
+    """Fixed M2 pooling on one clip's hidden states (each array: frames x dim).
+
+    1. equal-weight elementwise average of ``hidden_states[l]`` for ``l in layers`` (one
+       frames x dim matrix); ``hidden_states[0]`` (the projected CNN features before the first
+       Transformer layer) is excluded by the caller's ``layers`` = 1..12;
+    2. mean and population standard deviation (ddof = 0) over frames OF THAT AVERAGE;
+    3. concatenation [mean, std] as float32 (2 * dim values).
+    The std of the average is not the average of the per-layer stds; this order is the definition.
+    """
+    stack = np.stack([np.asarray(hidden_states[l], dtype=np.float64) for l in layers])  # L x T x D
+    avg = stack.mean(axis=0)                                                            # T x D
+    return np.concatenate([avg.mean(axis=0), avg.std(axis=0, ddof=0)]).astype(np.float32)
+
+
+class Wav2Vec2LayerAvgMeanStd(FeatureExtractor):
+    """M2 (and M3) representation: frozen wav2vec 2.0 Base, average of Transformer layers 1-12,
+    mean + std over time (1,536-d float32). Contract section 8; parameters in section 12.
+
+    Pipeline per clip (no VAD, trimming, augmentation or loudness normalisation):
+      1. ``librosa.load(sr=16000, mono=True)``; the clip must be exactly 64,000 samples (an error
+         otherwise: nothing is padded or truncated);
+      2. the checkpoint's ``Wav2Vec2FeatureExtractor`` (do_normalize=True: per-clip zero mean,
+         unit variance; no padding; no attention mask: the checkpoint has return_attention_mask
+         false and feat_extract_norm "group", for which Hugging Face documents that the model
+         is called without an attention mask);
+      3. ``Wav2Vec2Model`` loaded from the pinned revision, ``eval()``, every parameter
+         ``requires_grad=False``, run under ``torch.inference_mode()`` in float32, with
+         SpecAugment masking and layerdrop switched off in the config (``W2V2_CONFIG_OVERRIDES``);
+         the pretraining heads (quantizer, project_q/project_hid) are not loaded and not used;
+      4. ``output_hidden_states=True``: 13 tensors; ``hidden_states[0]`` is excluded and
+         ``hidden_states[1:13]`` (Transformer layers 1-12) are averaged with equal weights;
+      5. mean and std (ddof = 0) over the 199 frames of that average -> 768 + 768 values.
+    No Fake label, score or detection result is used anywhere in extraction.
+
+    Device policy: CPU float32 (the reference). ``device`` is part of the config and therefore
+    of the cache key, so CPU and MPS features can never share a cache entry. The torch thread
+    count and the batch size (1 clip per forward pass) are fixed and recorded. The model is
+    loaded once per extractor instance, only from the local Hugging Face cache
+    (``local_files_only=True``); ``download()`` fetches the pinned files once.
+    """
+    name = "wav2vec2_base_l1-12avg_mean_std"
+    IMPLEMENTATION_VERSION = 1
+
+    def __init__(self, device="cpu", num_threads=4, layers=tuple(range(1, 13)), model_id=W2V2_MODEL_ID,
+                 revision=W2V2_REVISION, file_sha256=None, sr=16000, n_samples=64000):
+        self.device, self.num_threads, self.layers = device, int(num_threads), tuple(int(l) for l in layers)
+        self.model_id, self.revision = model_id, revision
+        self.file_sha256 = dict(file_sha256 or W2V2_FILE_SHA256)
+        self.sr, self.n_samples, self.batch_size, self.dtype = sr, n_samples, 1, "float32"
+        self._model = self._processor = None
+
+    # ---------------------------------------------------------------- definition (no torch needed)
+    def config(self):
+        return {"model_id": self.model_id, "revision": self.revision, "files_sha256": self.file_sha256,
+                "model_class": "transformers.Wav2Vec2Model", "config_overrides": W2V2_CONFIG_OVERRIDES,
+                "processor": {"class": "transformers.Wav2Vec2FeatureExtractor", "do_normalize": True,
+                              "sampling_rate": self.sr, "padding": False, "attention_mask": False},
+                "audio": {"loader": "librosa.load(sr=16000, mono=True)", "samples": self.n_samples,
+                          "pad_or_truncate": "never (error if the length differs)", "other_preprocessing": None},
+                "hidden_states": {"count": 13, "excluded": [0], "layers": list(self.layers),
+                                  "layer_combination": "equal-weight elementwise mean"},
+                "pooling": "mean and std (ddof=0) over frames of the layer average, concatenated [mean, std]",
+                "dim": 1536, "feature_dtype": "float32", "inference_dtype": self.dtype, "device": self.device,
+                "platform": f"{platform.system()}-{platform.machine()}",
+                "torch_num_threads": self.num_threads, "batch_size": self.batch_size,
+                "deterministic_algorithms": True, "implementation_version": self.IMPLEMENTATION_VERSION,
+                "versions": self._versions()}
+
+    @staticmethod
+    def _versions():
+        import importlib.metadata as md
+        out = {}
+        for pkg in ("torch", "transformers", "huggingface_hub", "librosa", "soxr", "soundfile", "numpy"):
+            try:
+                out[pkg] = md.version(pkg)
+            except md.PackageNotFoundError:
+                out[pkg] = None
+        return out
+
+    # ---------------------------------------------------------------- loading
+    def _local_file(self, filename):
+        from huggingface_hub import hf_hub_download
+        return hf_hub_download(self.model_id, filename, revision=self.revision, local_files_only=True)
+
+    def download(self):
+        """One-time download of exactly the pinned files into the user's Hugging Face cache."""
+        from huggingface_hub import hf_hub_download
+        for filename in self.file_sha256:
+            hf_hub_download(self.model_id, filename, revision=self.revision)
+        self._verify_files()
+
+    def _verify_files(self):
+        for filename, expected in self.file_sha256.items():
+            h = hashlib.sha256()
+            with open(self._local_file(filename), "rb") as fh:
+                for block in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(block)
+            if h.hexdigest() != expected:
+                raise ValueError(f"{self.model_id}@{self.revision}: {filename} does not match its pinned SHA-256")
+
+    def load(self):
+        """Load processor and frozen model once; later calls reuse them."""
+        if self._model is not None:
+            return self._model, self._processor
+        import torch
+        from transformers import Wav2Vec2Config, Wav2Vec2FeatureExtractor, Wav2Vec2Model
+        self._verify_files()
+        torch.set_num_threads(self.num_threads)
+        torch.use_deterministic_algorithms(True)
+        kw = dict(revision=self.revision, local_files_only=True)
+        processor = Wav2Vec2FeatureExtractor.from_pretrained(self.model_id, **kw)
+        if not (processor.do_normalize and processor.sampling_rate == self.sr and not processor.return_attention_mask):
+            raise ValueError("unexpected processor configuration for the pinned checkpoint")
+        cfg = Wav2Vec2Config.from_pretrained(self.model_id, **kw, **W2V2_CONFIG_OVERRIDES)
+        model, info = Wav2Vec2Model.from_pretrained(self.model_id, config=cfg, output_loading_info=True,
+                                                    dtype=torch.float32, **kw)
+        if info.get("missing_keys") or info.get("mismatched_keys"):
+            raise ValueError(f"checkpoint did not load completely: {info}")
+        model.eval()
+        for p in model.parameters():
+            p.requires_grad_(False)
+        model = model.to(self.device)
+        actual = {p.device.type for p in model.parameters()} | {p.dtype for p in model.parameters()}
+        if actual != {torch.device(self.device).type, torch.float32}:
+            raise RuntimeError(f"model is not entirely on {self.device} in float32: {actual}")
+        self._model, self._processor = model, processor
+        return self._model, self._processor
+
+    # ---------------------------------------------------------------- extraction
+    def hidden_states(self, audio_batch) -> list:
+        """All 13 hidden states (numpy, batch x frames x 768) for equal-length 1-D float signals."""
+        import torch
+        model, processor = self.load()
+        for a in audio_batch:
+            if np.asarray(a).ndim != 1 or len(a) != self.n_samples:
+                raise ValueError(f"expected 1-D clips of exactly {self.n_samples} samples")
+        inputs = processor([np.asarray(a, dtype=np.float32) for a in audio_batch], sampling_rate=self.sr,
+                           return_tensors="pt", padding=False, return_attention_mask=False)
+        with torch.inference_mode():
+            out = model(inputs["input_values"].to(device=self.device, dtype=torch.float32), output_hidden_states=True)
+        if len(out.hidden_states) != 13:
+            raise ValueError(f"expected 13 hidden states, got {len(out.hidden_states)}")
+        return [h.detach().to("cpu", torch.float32).numpy() for h in out.hidden_states]
+
+    def embed(self, audio_batch) -> np.ndarray:
+        """Pooled 1,536-d embeddings (batch x 1536) for equal-length clips."""
+        hs = self.hidden_states(audio_batch)
+        return np.stack([pool_layer_average_mean_std([h[i] for h in hs], self.layers) for i in range(len(audio_batch))])
+
+    def extract(self, audio_path):
+        import librosa
+        audio, sr = librosa.load(audio_path, sr=self.sr, mono=True)
+        if sr != self.sr or len(audio) != self.n_samples:
+            raise ValueError(f"clip is not {self.n_samples} samples at {self.sr} Hz; nothing is padded or truncated")
+        return self.embed([audio])[0]                    # batch size 1
+
+
+EXTRACTORS = {MFCCMeanStd.name: MFCCMeanStd, CQCCMeanStd.name: CQCCMeanStd,
+              Wav2Vec2LayerAvgMeanStd.name: Wav2Vec2LayerAvgMeanStd}
 
 
 class FeatureCache:
