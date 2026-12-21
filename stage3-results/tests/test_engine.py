@@ -236,6 +236,31 @@ class TestReproducibilityAndRecords(Base):
             self.assertIn("smoke", folder.name)
 
 
+class TestThresholdDiagnostics(Base):
+    def test_per_task_tau_and_oof_counts_are_recorded(self):
+        run = engine.run_experiment(self.pool, self.X, self.p0, models.M0_STAGE3, self.allow, label="smoke", protocol="p0cv")
+        d = engine.threshold_diagnostics(run.records)
+        y = self.pool["label_binary"].to_numpy()
+        for t in self.p0:
+            rec = d["per_task"][t.name]
+            self.assertEqual(rec["n_oof_real"], int((y[t.train] == 0).sum()))
+            self.assertEqual(rec["n_oof_fake"], int((y[t.train] == 1).sum()))
+            self.assertEqual(rec["group"], "repeat0")
+        g = d["by_group"]["repeat0"]
+        taus = [r.tau for r in run.records]
+        self.assertEqual(g["n_tasks"], 5)
+        self.assertAlmostEqual(g["tau_min"], min(taus))
+        self.assertAlmostEqual(g["tau_max"], max(taus))
+
+    def test_oneclass_counts_only_real(self):
+        spec = models.ModelSpec("oc", "oneclass", ({"nu": 0.1, "gamma": "scale"},), lambda **p: models.OCPureSVM(**p),
+                                "fixed", "real_p95_inner_cv", "any")
+        _, rec = self.run_one(spec=spec)
+        y = self.pool["label_binary"].to_numpy()
+        self.assertEqual(rec.n_oof_real, int((y[self.p0[0].train] == 0).sum()))
+        self.assertEqual(rec.n_oof_fake, 0)
+
+
 class TestEvaluation(Base):
     @classmethod
     def setUpClass(cls):
@@ -297,7 +322,12 @@ class TestProtocolPaths(Base):
             if protocol == "p2":
                 for unit in ev["units"].values():
                     self.assertIn("mailabs_false_alarm_rate", unit["fixed_threshold_transfer"])
-                    self.assertEqual(unit["fixed_threshold_transfer"]["mailabs_false_alarm_rate"]["n"], 60)
+                    ftt = unit["fixed_threshold_transfer"]
+                    self.assertEqual(ftt["mailabs_false_alarm_rate"]["n"], 60)
+                    for key in ("mailabs_false_alarm_by_narrator", "mailabs_false_alarm_by_book"):
+                        self.assertTrue(ftt[key])
+                        self.assertEqual(sum(v["n"] for v in ftt[key].values()), 60)          # counts next to rates
+                        self.assertEqual(sum(v["k"] for v in ftt[key].values()), ftt["mailabs_false_alarm_rate"]["k"])
             if protocol == "p1b":
                 self.assertIn("eer_bootstrap_ci", next(iter(ev["units"].values())))
 
@@ -361,8 +391,12 @@ class TestSealedTest(unittest.TestCase):
             code = (SRC / f"{name}.py").read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"""["']test(\.csv)?["']|test\.csv""", code.replace("Internal Test file", "")), name)
 
-    def test_registry_has_only_m0(self):
-        self.assertEqual(set(models.REGISTRY), {"M0"})
+    def test_registry_has_only_m0_and_m1_with_the_same_budget(self):
+        self.assertEqual(set(models.REGISTRY), {"M0", "M1"})
+        m0, m1 = models.REGISTRY["M0"], models.REGISTRY["M1"]
+        self.assertEqual((m0.grid, m0.selection, m0.threshold_rule, m0.kind), (m1.grid, m1.selection, m1.threshold_rule, m1.kind))
+        self.assertEqual(m1.features, "cqcc_mean_std")
+        self.assertIn(m1.features, features.EXTRACTORS)
 
 
 if __name__ == "__main__":

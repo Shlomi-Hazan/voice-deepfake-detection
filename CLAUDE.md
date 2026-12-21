@@ -42,7 +42,7 @@ These are never overridden by convenience. If a task seems to require breaking o
    - Shlomi: `Shlomi Hazan <244201038+Shlomi-Hazan@users.noreply.github.com>`
    - Maayan: her own `<id>+MayanMAdler@users.noreply.github.com` (found in her GitHub email settings)
    - Before the first commit in a session run `git config user.email` and verify. Never put a personal email in a commit.
-8. **AI attribution stays.** The `Co-Authored-By: Claude` trailer is honest documentation, since the course allows AI tools with documentation. Do not strip it.
+8. **No Claude/Anthropic attribution.** Commits, PR descriptions and pushes carry no Claude or Anthropic attribution: no `Co-Authored-By` trailer for Claude, no "Generated with Claude Code" footer.
 9. **Always show `git status` (and `git diff --stat` when relevant) before committing.** Call out anything under `data/`, `docs/`, or any large or binary file.
 
 ## 4. Test-set and integrity rules (from the course brief)

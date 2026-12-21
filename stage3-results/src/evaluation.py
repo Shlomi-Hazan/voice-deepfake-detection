@@ -20,6 +20,72 @@ import metrics as M
 
 CORE_DATASETS = ("ASVspoof5", "CodecFake")
 CODECS = ("dac", "funcodec", "speech_tokenizer")
+ASV_SYSTEMS = tuple(f"A{i:02d}" for i in range(9, 17))
+SCORE_COLUMNS = ("aligned", "aligned_iqr")          # primary, IQR sensitivity (contract section 6.2)
+KEY = ["protocol", "group", "task", "subset", "uid"]
+ENDPOINT_KEY = {"p0cv": "mean_pooled_eer_over_repeats", "p1a": "primary_endpoint_mean_eer_over_codecs",
+                "p1b": "mean_eer_over_systems", "p2": "eer_per_direction_mean"}
+EXPECTED_UNITS = {"p0cv": ("repeat0", "repeat1", "repeat2"), "p1a": CODECS, "p1b": ASV_SYSTEMS,
+                  "p2": ("ASVspoof5->CodecFake", "CodecFake->ASVspoof5")}
+TASKS_PER_UNIT = {"p0cv": 5, "p1a": 5, "p1b": 5, "p2": 1}
+# evaluation clips per unit (contract sections 3-5): every development clip once per P0-CV repeat;
+# 85 fakes of the codec + their 85 Real sources (P1a); the 255/255 target clips (P2); P1b: all 255 ASVspoof5 Real
+EXPECTED_UNIT_ROWS = {"p0cv": 1260, "p1a": 170, "p2": 510}
+P1B_UNIT_REAL = 255
+UNRELIABLE_INVALID_FRACTION = 0.05                  # implementation choice: the contract does not define it
+
+
+class IncompleteProtocol(ValueError):
+    """A score table does not cover the full protocol (e.g. a partial smoke run)."""
+
+
+def endpoint_rows(table, protocol: str, core_only: bool = False):
+    """Rows that enter the protocol EER endpoint: evaluation rows only (never the auxiliary P2 M-AILABS set)."""
+    t = table[(table["protocol"] == protocol) & (table["subset"] == "eval")]
+    return t[t["dataset"].isin(CORE_DATASETS)] if core_only else t
+
+
+def coverage(table, protocol: str) -> dict:
+    """Is this a complete protocol result? Partial (smoke) tables are reported as such, never as results."""
+    t = endpoint_rows(table, protocol)
+    units = sorted(set(t["group"]))
+    expected = list(EXPECTED_UNITS[protocol])
+    problems = []
+    missing = [u for u in expected if u not in units]
+    extra = [u for u in units if u not in expected]
+    if missing:
+        problems.append(f"missing units: {missing}")
+    if extra:
+        problems.append(f"unexpected units: {extra}")
+    if t.duplicated(KEY).any():
+        problems.append("duplicate (protocol, group, task, subset, uid) keys")
+    for u, g in t.groupby("group"):
+        n_tasks = g["task"].nunique()
+        if n_tasks != TASKS_PER_UNIT[protocol]:
+            problems.append(f"{u}: {n_tasks} tasks, expected {TASKS_PER_UNIT[protocol]}")
+        if g["uid"].duplicated().any():
+            problems.append(f"{u}: a clip is evaluated twice")
+        if protocol in EXPECTED_UNIT_ROWS and len(g) != EXPECTED_UNIT_ROWS[protocol]:
+            problems.append(f"{u}: {len(g)} evaluation clips, expected {EXPECTED_UNIT_ROWS[protocol]}")
+        if protocol == "p1b" and (g["label_binary"] == 0).sum() != P1B_UNIT_REAL:
+            problems.append(f"{u}: {(g['label_binary'] == 0).sum()} Real clips, expected {P1B_UNIT_REAL}")
+    if "run_label" in t.columns and set(t["run_label"]) != {"stage3"}:
+        problems.append(f"run label {sorted(set(t['run_label']))}: only 'stage3' runs are protocol results")
+    if protocol == "p0cv" and len({frozenset(g["uid"]) for _, g in t.groupby("group")}) > 1:
+        problems.append("P0-CV repeats do not cover the same clips")
+    return {"complete": not problems, "units_present": units, "units_expected": expected, "problems": problems}
+
+
+def unit_eers(rows, score: str = "aligned") -> dict:
+    """Pooled EER per unit (``group``) on aligned (or IQR-normalised) scores."""
+    if score not in SCORE_COLUMNS:
+        raise ValueError(f"score must be one of {SCORE_COLUMNS}")
+    out = {}
+    for u, g in rows.groupby("group"):
+        s = g[score].to_numpy(dtype=float)
+        out[u] = (M._undefined("IQR of the Real training scores undefined in at least one fold", g["label_binary"])
+                  if np.isnan(s).any() else M.eer_metric(g["label_binary"].to_numpy(), s))
+    return out
 _BOOK_SUFFIX = re.compile(r"_\d+_f\d+\.wav$")
 
 
@@ -131,10 +197,181 @@ def evaluate(protocol: str, table, *, bootstrap_B: int = 0, bootstrap_seed: int 
             res["units"][unit]["fixed_threshold_transfer"] = {
                 "miss_rate": M.miss_rate(y, a), "false_alarm_rate": M.false_alarm_rate(y, a),
                 "mailabs_false_alarm_rate": M.false_alarm_rate(mal["label_binary"].to_numpy(), mal["aligned"].to_numpy()),
+                "mailabs_false_alarm_by_narrator": {k: M.rate((v >= 0).sum(), len(v))
+                                                    for k, v in mal.groupby("speaker_id")["aligned"]},
+                "mailabs_false_alarm_by_book": {k: M.rate((v >= 0).sum(), len(v))
+                                                for k, v in mal.groupby(mal["source_group_id"].map(book_of))["aligned"]},
                 "threshold": "aligned 0 = threshold set on the source training data only"}
-    eers = {u: v["eer"] for u, v in res["units"].items()}
-    eers_iqr = {u: v["eer_iqr_sensitivity"] for u, v in res["units"].items()}
-    key = {"p0cv": "mean_pooled_eer_over_repeats", "p1a": "primary_endpoint_mean_eer_over_codecs",
-           "p1b": "mean_eer_over_systems", "p2": "eer_per_direction_mean"}[protocol]
-    res["summary"] = {key: mean_of(eers), key + "_iqr_sensitivity": mean_of(eers_iqr)}
+    res["coverage"] = coverage(t, protocol)
+    res["summary"] = summary(t, protocol)
     return res
+
+
+def summary(table, protocol: str) -> dict:
+    """Protocol endpoint (equal-weight mean over units) for the primary and sensitivity scores, both
+    on the full evaluation set and on ASVspoof5 + CodecFake only (competition tie-break)."""
+    key = ENDPOINT_KEY[protocol]
+    out = {}
+    for core_only, suffix in ((False, ""), (True, "_asvspoof5_codecfake_only")):
+        rows = endpoint_rows(table, protocol, core_only)
+        for score, ssuf in (("aligned", ""), ("aligned_iqr", "_iqr_sensitivity")):
+            out[key + ssuf + suffix] = mean_of({u: m.to_dict() for u, m in unit_eers(rows, score).items()})
+    cov = coverage(table, protocol)
+    out["complete_protocol"] = cov["complete"]
+    if not cov["complete"]:
+        out["notice"] = "PARTIAL protocol (e.g. smoke run): not a protocol result"
+    if protocol == "p2":
+        out["notice_p2"] = "P2 results are direction-specific; the mean over directions is descriptive only"
+    return out
+
+
+# ----------------------------------------------------------------------------------------
+# Table-level paired component bootstrap (contract section 9.2)
+# ----------------------------------------------------------------------------------------
+def match_tables(new, ref, protocol: str):
+    """Align two score tables on explicit composite keys and validate that they describe the same clips."""
+    cols = KEY + ["label_binary", "dataset", "component"]
+    a = new[new["protocol"] == protocol]
+    b = ref[ref["protocol"] == protocol]
+    for name, t in (("new", a), ("reference", b)):
+        if t.empty:
+            raise ValueError(f"{name} table has no rows for {protocol}")
+        if t.duplicated(KEY).any():
+            raise ValueError(f"{name} table has duplicate keys {KEY}")
+    m = a.merge(b, on=KEY, how="outer", suffixes=("_new", "_ref"), indicator=True)
+    if (m["_merge"] != "both").any():
+        counts = m["_merge"].value_counts().to_dict()
+        raise ValueError(f"tables do not contain the same keys: {counts}")
+    for c in ("label_binary", "dataset", "component"):
+        if not (m[f"{c}_new"] == m[f"{c}_ref"]).all():
+            raise ValueError(f"matched rows disagree on {c}")
+    out = m[cols[:5]].copy()
+    for c in ("label_binary", "dataset", "component"):
+        out[c] = m[f"{c}_new"]
+    for sc in SCORE_COLUMNS:
+        out[sc + "_new"], out[sc + "_ref"] = m[sc + "_new"].to_numpy(float), m[sc + "_ref"].to_numpy(float)
+    return out.reset_index(drop=True)
+
+
+class UniqueComponentSampler:
+    """Draw unique components with replacement WITHIN each dataset, once per replicate.
+
+    Returns a multiplicity per unique component; the same multiplicities are applied to every unit
+    and to both models. Datasets and components are visited in sorted order, and each dataset uses
+    one ``rng.integers(0, n, n)`` call, so on a single unit this reproduces ``metrics.ComponentResampler``.
+    """
+
+    def __init__(self, datasets, components):
+        pairs = sorted(set(zip(map(str, datasets), map(str, components))))
+        self.keys = pairs
+        self.index = {p: i for i, p in enumerate(pairs)}
+        self.blocks = []
+        for ds in sorted({d for d, _ in pairs}):
+            self.blocks.append(np.array([self.index[p] for p in pairs if p[0] == ds]))
+
+    def codes(self, datasets, components) -> np.ndarray:
+        return np.array([self.index[(str(d), str(c))] for d, c in zip(datasets, components)])
+
+    def draw(self, rng) -> np.ndarray:
+        mult = np.zeros(len(self.keys), dtype=np.int64)
+        for block in self.blocks:
+            pick = rng.integers(0, len(block), len(block))
+            np.add.at(mult, block[pick], 1)
+        return mult
+
+
+def _ci(values, n_invalid, B):
+    if len(values) < 2:
+        return None, None, "undefined: fewer than 2 valid replicates"
+    lo, hi = M._percentile_ci(values)
+    frac = n_invalid / B
+    status = "ok" if frac <= UNRELIABLE_INVALID_FRACTION else (
+        f"unreliable: {n_invalid}/{B} replicates invalid (> {UNRELIABLE_INVALID_FRACTION:.0%})")
+    return lo, hi, status
+
+
+def paired_table_bootstrap(new, ref, protocol: str, *, score: str = "aligned", core_only: bool = False,
+                           B: int = M.DEFAULT_BOOTSTRAP_B, seed: int = 20261219, require_complete: bool = True,
+                           sampler_factory=UniqueComponentSampler, keep_replicates: bool = False) -> dict:
+    """Delta of the protocol endpoint, EER-endpoint(new) - EER-endpoint(reference), with a 95% percentile CI.
+
+    In each replicate the unique components are resampled within dataset ONCE; the resulting
+    multiplicities are applied to every unit and to both models, then the endpoint (equal-weight
+    mean over units of pooled EER) is recomputed for each model. A replicate in which any unit is
+    undefined for either model is dropped from the endpoint CI and counted. Per-unit deltas get
+    their own CIs over the replicates in which that unit is defined.
+    """
+    if score not in SCORE_COLUMNS:
+        raise ValueError(f"score must be one of {SCORE_COLUMNS}")
+    cov_new, cov_ref = coverage(new, protocol), coverage(ref, protocol)
+    complete = cov_new["complete"] and cov_ref["complete"]
+    if require_complete and not complete:
+        raise IncompleteProtocol(f"not a full {protocol} protocol table: {cov_new['problems'] or cov_ref['problems']}")
+    m = match_tables(new, ref, protocol)
+    m = m[m["subset"] == "eval"]
+    if core_only:
+        m = m[m["dataset"].isin(CORE_DATASETS)]
+    m = m.reset_index(drop=True)
+    sampler = sampler_factory(m["dataset"], m["component"])
+    code = sampler.codes(m["dataset"], m["component"])
+    y = m["label_binary"].to_numpy()
+    s_new, s_ref = m[score + "_new"].to_numpy(float), m[score + "_ref"].to_numpy(float)
+    units = sorted(set(m["group"]))
+    rows = {u: np.flatnonzero((m["group"] == u).to_numpy()) for u in units}
+
+    def eers(weights_of_row):
+        out = {}
+        for u in units:
+            idx = rows[u]
+            rep = np.repeat(idx, weights_of_row[idx]) if weights_of_row is not None else idx
+            a = M.eer_metric(y[rep], s_new[rep]) if not np.isnan(s_new[rep]).any() else M._undefined("IQR undefined")
+            b = M.eer_metric(y[rep], s_ref[rep]) if not np.isnan(s_ref[rep]).any() else M._undefined("IQR undefined")
+            out[u] = (a, b)
+        return out
+
+    point = eers(None)
+    point_ok = all(a.defined and b.defined for a, b in point.values())
+    result = {"protocol": protocol, "score": score, "core_only": core_only, "B": B, "seed": seed,
+              "units": units, "scope": "complete protocol" if complete else "PARTIAL protocol: not a protocol result",
+              "endpoint": ENDPOINT_KEY[protocol], "endpoint_is_descriptive": protocol == "p2",
+              "resampling": "unique components within dataset, once per replicate, shared by all units and both models",
+              "n_components": len(sampler.keys)}
+    if not point_ok:
+        why = [f"{u}: {a.reason or b.reason}" for u, (a, b) in point.items() if not (a.defined and b.defined)]
+        result.update({"delta": None, "ci_low": None, "ci_high": None, "ci_status": f"undefined: {why}",
+                       "n_valid": 0, "n_invalid": 0, "per_unit": {}})
+        return result
+    end_new = float(np.mean([point[u][0].value for u in units]))
+    end_ref = float(np.mean([point[u][1].value for u in units]))
+    rng = np.random.default_rng(seed)
+    deltas, invalid = [], 0
+    unit_deltas = {u: [] for u in units}
+    unit_invalid = {u: 0 for u in units}
+    for _ in range(B):
+        w = sampler.draw(rng)[code]
+        rep = eers(w)
+        ok = True
+        for u, (a, b) in rep.items():
+            if a.defined and b.defined:
+                unit_deltas[u].append(a.value - b.value)
+            else:
+                unit_invalid[u] += 1
+                ok = False
+        if ok:
+            deltas.append(np.mean([rep[u][0].value for u in units]) - np.mean([rep[u][1].value for u in units]))
+        else:
+            invalid += 1
+    lo, hi, status = _ci(deltas, invalid, B)
+    per_unit = {}
+    for u in units:
+        ulo, uhi, ust = _ci(unit_deltas[u], unit_invalid[u], B)
+        per_unit[u] = {"eer_new": point[u][0].value, "eer_ref": point[u][1].value,
+                       "delta": point[u][0].value - point[u][1].value, "ci_low": ulo, "ci_high": uhi,
+                       "ci_status": ust, "n_valid": len(unit_deltas[u]), "n_invalid": unit_invalid[u],
+                       "n_real": point[u][0].n_real, "n_fake": point[u][0].n_fake}
+    result.update({"endpoint_new": end_new, "endpoint_ref": end_ref, "delta": end_new - end_ref,
+                   "ci_low": lo, "ci_high": hi, "ci_status": status, "n_valid": len(deltas), "n_invalid": invalid,
+                   "per_unit": per_unit})
+    if keep_replicates:
+        result["replicates"] = {"delta": deltas, "per_unit": unit_deltas}
+    return result

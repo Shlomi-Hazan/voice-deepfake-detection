@@ -13,10 +13,10 @@ Governing document: [`stage2-design/evaluation-contract.en.md`](../stage2-design
 | `configs/protocol_hashes.json` | SHA-256 of every fold assignment (hashes only, no uids); mirrors contract section 11 |
 | `configs/environment-splits.yml` | Environment in which the assignments reproduce (split generation only) |
 | `src/metrics.py` | EER/AUC with explicit undefined results, thresholds, alignment, paired component-level bootstrap |
-| `src/features.py`, `src/models.py` | Feature extractor + cache (git-ignored, under `OUTPUT_DIR`); model registry (M0 only in S3.01) |
+| `src/features.py`, `src/models.py` | Feature extractors (MFCC for M0, CQCC for M1) + cache (git-ignored, under `OUTPUT_DIR`); model registry (M0, M1) |
 | `src/engine.py`, `src/evaluation.py` | Inner grouped CV, tuning, fold-local thresholds, scored tables, saved run records; protocol-level metrics |
 | `src/m0_historical.py`, `src/run_experiment.py` | Entry point with the two M0 modes below |
-| `tests/test_splits.py`, `test_metrics.py`, `test_engine.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
+| `tests/test_splits.py`, `test_metrics.py`, `test_engine.py`, `test_bootstrap.py`, `test_cqcc.py` | Unit tests (synthetic fixtures; tests that need the private data skip without `DATA_DIR`) |
 
 ### Reproducing the fold assignments
 
@@ -51,9 +51,13 @@ export FROZEN_ASSIGNMENTS_DIR=/absolute/path/to/voice-deepfake-frozen-assignment
 # 1) Historical M0 (Stage 1 configuration, Train -> Validation), then verify_m0.py against the committed reference
 python stage3-results/src/run_experiment.py m0-historical
 # 2) Stage 3 M0 under the Evaluation Contract; --smoke is a plumbing check on a few tasks (its numbers are not results)
-python stage3-results/src/run_experiment.py m0-stage3 --protocol all --smoke
+python stage3-results/src/run_experiment.py stage3 --model M0 --protocol all --smoke
+# 3) M1 (CQCC + LR, same grid and inner-CV budget as M0); first run extracts and caches CQCC (~2.5 min)
+python stage3-results/src/run_experiment.py stage3 --model M1 --protocol p0cv --smoke
 # Tests
 python -m unittest discover -s stage3-results/tests
 ```
 
-Inner-CV assignments are produced in the experiment environment and are not hash-pinned; every run's `config.json` records their SHA-256, seeds and the scikit-learn version. Full Stage 3 runs are not part of S3.01.
+Inner-CV assignments are produced in the experiment environment and are not hash-pinned; every run's `config.json` records their SHA-256, seeds and the scikit-learn version. Real (`stage3`-labelled) runs are not part of S3.01/S3.02a; smoke tables are never accepted as protocol results by the comparison code.
+
+The M1 extractor (`features.CQCCMeanStd`) is a Python CQCC implementation adapted from Todisco et al. (2017), not an exact reproduction; its parameters and the differences from the paper are listed in its docstring and in contract section 12. Teaching notebook: `notebooks/02_m1_cqcc.ipynb` (exploration only; no reported number comes from it).
