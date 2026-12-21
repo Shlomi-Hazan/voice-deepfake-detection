@@ -82,7 +82,8 @@ class TestDefinition(unittest.TestCase):
 
     def test_m0_and_m1_definitions_are_unchanged(self):
         self.assertEqual(features.MFCCMeanStd().key(), "ff3aa9d74d89091e")
-        self.assertEqual(set(features.EXTRACTORS), {"mfcc_mean_std", "cqcc_mean_std", W.name})
+        self.assertEqual(set(features.EXTRACTORS), {"mfcc_mean_std", "cqcc_mean_std", W.name,
+                                                    features.WavLMLayerAvgMeanStd.name})
         if HAS_LIBROSA:
             import librosa
             import scipy

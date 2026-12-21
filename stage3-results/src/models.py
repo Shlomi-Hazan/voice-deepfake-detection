@@ -14,6 +14,7 @@ Registered: M0 (MFCC), M1 (CQCC) and M2 (frozen wav2vec 2.0), all with the same 
 M3 = ``OCPureSVM`` on exactly the M2 features (contract section 8): RBF kernel, ``nu = 0.05``,
 ``gamma = "scale"``, every other scikit-learn default, fixed in advance (no grid, no tuning).
 M3 reads the M2 feature cache and never extracts features itself (``requires_cached_features``).
+M4 is M2 with only the backbone replaced (frozen WavLM Base+, contract section 8), same LR budget.
 """
 from __future__ import annotations
 
@@ -121,4 +122,7 @@ M3_STAGE3 = ModelSpec("M3", "oneclass", (dict(M3_FIXED_PARAMS),), lambda **p: OC
                       "fixed", "real_p95_inner_cv", M2_STAGE3.features,            # exactly the M2 representation
                       requires_cached_features=True)                               # reuse the M2 cache, never re-extract
 
-REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3, "M2": M2_STAGE3, "M3": M3_STAGE3}   # M4 is intentionally absent
+M4_STAGE3 = ModelSpec("M4", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
+                      "inner_cv_eer", "inner_cv_eer_point", "wavlm_base_plus_l1-12avg_mean_std")  # M2 with the WavLM backbone
+
+REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3, "M2": M2_STAGE3, "M3": M3_STAGE3, "M4": M4_STAGE3}
