@@ -134,6 +134,9 @@ def _print_oneclass_diagnostics(records) -> None:
               f"Real OOF {r.n_oof_real} {r.n_oof_real_by_dataset}, Fake OOF {r.n_oof_fake}, tau {r.tau:.6f}, "
               f"IQR {r.iqr if r.iqr is None else round(r.iqr, 6)}, gamma {r.fit_info['gamma_value']:.3e}, "
               f"support vectors {r.fit_info['n_support_vectors']}")
+        for ds, st in (r.oof_real_stats_by_dataset or {}).items():
+            iqr = "undefined (<4)" if st["iqr"] is None else f"{st['iqr']:.6f}"
+            print(f"      {ds}: Real OOF n {st['n']}, median {st['median']:.6f}, IQR {iqr}")
 
 
 def _plumbing_checks(protocol, tasks, result, pool=None) -> list:

@@ -227,6 +227,11 @@ class TestThreshold(Base):
             self.assertEqual(rec.n_oof_real, len(real))
             self.assertEqual(rec.n_oof_fake, 0)
             self.assertEqual(rec.n_oof_real_by_dataset, sub["dataset"].value_counts().sort_index().to_dict())
+            ds = sub["dataset"].to_numpy()
+            expected = {d: {"n": int((ds == d).sum()), "median": float(np.median(oof[ds == d])),
+                            "iqr": float(np.percentile(oof[ds == d], 75) - np.percentile(oof[ds == d], 25))}
+                        for d in sorted(set(ds))}
+            self.assertEqual(rec.oof_real_stats_by_dataset, expected)
             rows, _ = self.run_m3(task)
             np.testing.assert_allclose(rows["aligned"], rows["raw"] - rec.tau)
 
@@ -242,6 +247,23 @@ class TestThreshold(Base):
         task = splits.Task("p0cv", "tiny", real_asv, self.p0[0].eval[:20])
         with self.assertRaisesRegex(M.Undefined, "15 Real scores < 20 needed"):
             self.run_m3(task)
+
+
+class TestPerDatasetDiagnostics(unittest.TestCase):
+    def test_count_median_iqr_and_small_groups(self):
+        s = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 10.0, 20.0])
+        d = np.array(["A", "A", "A", "A", "A", "B", "B"])
+        out = engine.real_oof_stats_by_dataset(s, d)
+        self.assertEqual(out["A"], {"n": 5, "median": 3.0, "iqr": 2.0})
+        self.assertEqual(out["B"], {"n": 2, "median": 15.0, "iqr": None})            # fewer than 4: IQR undefined
+
+    def test_diagnostics_do_not_change_the_threshold(self):
+        rng = np.random.default_rng(0)
+        s = rng.normal(size=300)
+        d = np.repeat(["ASVspoof5", "CodecFake", "M-AILABS"], 100)
+        tau_before = M.real_quantile_threshold(s)
+        engine.real_oof_stats_by_dataset(s, d)
+        self.assertEqual(M.real_quantile_threshold(s), tau_before)
 
 
 class TestDeterminismAndGrouping(Base):
@@ -288,6 +310,36 @@ class TestRunMetadata(Base):
             self.assertEqual(self.run_exp(spec, self.p0[:1]).config["selection"],
                              {"grid": [{"C": c} for c in models.LR_C_GRID],
                               "metric": "inner-CV pooled OOF EER, ties keep the smaller C"})
+
+    M3_ONLY_KEYS = {"tuning", "eer_based_selection", "fake_labels_used", "estimator_params", "threshold",
+                    "fit_counts_per_task", "real_oof_diagnostics_per_task", "real_oof_diagnostics_note"}
+    TOP_LEVEL_KEYS = {"schema", "label", "protocol", "model", "tasks", "pool", "features", "protocol_assignments",
+                      "inner_cv", "thresholds", "selection", "chosen_per_task", "environment", "git", "run_id"}
+
+    @staticmethod
+    def all_keys(obj):
+        if isinstance(obj, dict):
+            return set(obj) | set().union(*(TestRunMetadata.all_keys(v) for v in obj.values()))
+        if isinstance(obj, list):
+            return set().union(*(TestRunMetadata.all_keys(v) for v in obj)) if obj else set()
+        return set()
+
+    def test_m0_m1_m2_configs_contain_no_m3_specific_keys(self):
+        for mid in ("M0", "M1", "M2"):
+            spec = models.REGISTRY[mid]
+            for protocol, tasks in (("p0cv", self.p0[:2]), ("p1a", self.p1a[:2])):
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    run = engine.run_experiment(self.pool, self.X, tasks, spec, self.allow, label="smoke",
+                                                protocol=protocol, extractor_info={"name": "synthetic"})
+                cfg = run.config
+                self.assertEqual(set(cfg), self.TOP_LEVEL_KEYS, mid)
+                self.assertEqual(cfg["selection"], {"grid": [{"C": c} for c in models.LR_C_GRID],
+                                                    "metric": "inner-CV pooled OOF EER, ties keep the smaller C"})
+                self.assertEqual(self.all_keys(cfg) & self.M3_ONLY_KEYS, set(), mid)
+                self.assertTrue(all(r.oof_real_stats_by_dataset is None for r in run.records))
+        m3 = self.run_exp(models.M3_STAGE3, self.p0[:1]).config                     # the guard is not vacuous
+        self.assertEqual(self.M3_ONLY_KEYS - self.all_keys(m3), set())
 
     def test_plumbing_check_verifies_real_only_fit_counts(self):
         run = self.run_exp(models.M3_STAGE3)

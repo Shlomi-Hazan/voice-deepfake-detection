@@ -81,9 +81,25 @@ class TaskRecord:
     n_fit_final: int = 0                # rows actually passed to the final fit (Real only for one-class models)
     n_oof_real_by_dataset: dict | None = None   # counts only: Real OOF scores per dataset
     fit_info: dict | None = None        # descriptive facts of the final fitted model (one-class: gamma, support vectors)
+    oof_real_stats_by_dataset: dict | None = None   # one-class only: n, median, IQR of Real OOF scores per dataset
 
     def to_dict(self):
         return self.__dict__.copy()
+
+
+def real_oof_stats_by_dataset(scores, datasets) -> dict:
+    """Descriptive per-dataset statistics of Real out-of-fold scores: count, median and IQR (q75 - q25).
+
+    Training-side diagnostics only; they never feed the threshold rule or any choice. The IQR uses
+    ``np.percentile`` (linear) like the pooled IQR and is None below 4 scores, as in ``metrics.real_iqr``.
+    """
+    scores, datasets = np.asarray(scores, dtype=float), np.asarray(datasets).astype(str)
+    out = {}
+    for ds in sorted(set(datasets)):
+        s = scores[datasets == ds]
+        out[ds] = {"n": int(s.size), "median": float(np.median(s)),
+                   "iqr": float(np.percentile(s, 75) - np.percentile(s, 25)) if s.size >= 4 else None}
+    return out
 
 
 def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSpec, allowlist: DevelopmentAllowlist,
@@ -160,7 +176,9 @@ def run_task(pool: pd.DataFrame, X: np.ndarray, task: splits.Task, spec: ModelSp
                         n_oof_fake=int(len(oof) - len(real_oof)), n_train_real=int((y[tr] == 0).sum()),
                         n_fit_final=int(n_fit),
                         n_oof_real_by_dataset={str(d): int(n) for d, n in zip(*np.unique(real_datasets, return_counts=True))},
-                        fit_info=final.fit_info() if hasattr(final, "fit_info") else None)
+                        fit_info=final.fit_info() if hasattr(final, "fit_info") else None,
+                        oof_real_stats_by_dataset=real_oof_stats_by_dataset(real_oof, real_datasets)
+                        if spec.kind == "oneclass" else None)
     return pd.concat(frames, ignore_index=True), record
 
 
@@ -181,7 +199,8 @@ def threshold_diagnostics(records) -> dict:
     per_task = {r.task: {"group": r.group, "tau": r.tau, "iqr": r.iqr, "iqr_undefined_reason": r.iqr_undefined_reason,
                          "n_oof_real": r.n_oof_real, "n_oof_fake": r.n_oof_fake, "chosen_params": r.chosen_params,
                          "n_train": r.n_train, "n_train_real": r.n_train_real, "n_fit_final": r.n_fit_final,
-                         "n_oof_real_by_dataset": r.n_oof_real_by_dataset, "fit_info": r.fit_info}
+                         "n_oof_real_by_dataset": r.n_oof_real_by_dataset, "fit_info": r.fit_info,
+                         "oof_real_stats_by_dataset": r.oof_real_stats_by_dataset}
                 for r in records}
     by_group = {}
     for g in sorted({r.group for r in records}):
@@ -209,6 +228,10 @@ def _selection_metadata(spec: ModelSpec, records) -> dict:
                                 "no guarantee on unseen evaluation data"},
         "fit_counts_per_task": {r.task: {"n_outer_train": r.n_train, "n_outer_train_real": r.n_train_real,
                                          "n_fit_final": r.n_fit_final, "n_oof_real": r.n_oof_real} for r in records},
+        "real_oof_diagnostics_per_task": {
+            r.task: {"tau": r.tau, "pooled_iqr": r.iqr, "by_dataset": r.oof_real_stats_by_dataset} for r in records},
+        "real_oof_diagnostics_note": "descriptive statistics of Real-only training-side OOF scores; "
+                                     "never used for the threshold rule or any choice",
     }
 
 
