@@ -13,7 +13,12 @@ as Fake when its aligned score is >= 0, the model's own pre-set threshold.
 within dataset in the saved predictions of fixed trained models, on fixed evaluation units (for P1a,
 the three held-out codecs dac, funcodec and speech_tokenizer). The intervals are conditional on those
 predictions: they include neither variation across other codecs or systems, nor retraining, nor
-collecting new data. P1a conclusions concern these three codecs.
+collecting new data. P1a conclusions concern these three codecs. The P1a endpoint is the equal-weight
+mean over units (the three held-out codecs).
+
+Comparison classes (contract section 9.1): registered (H1, H1b, H2 on P1a; the only rows with a section
+9.2 decision), descriptive (no decision) and exploratory / post hoc (chosen after the S3.03 point
+estimates; no decision).
 """
 from __future__ import annotations
 
@@ -375,7 +380,8 @@ def score_quantiles(table, col: str = "aligned", by=("group", "subset", "dataset
 
 def error_overlap(table_a, table_b) -> pd.DataFrame:
     """Per unit: joint fixed-threshold errors of two models on the same clips, and the Spearman correlation of their
-    aligned scores (Real and Fake separately). Counts only; no fusion and no new score."""
+    aligned scores (Real and Fake separately). Describes error patterns that may be complementary; counts only, no
+fusion and no new score."""
     m = EV.match_tables(table_a, table_b, table_a["protocol"].iloc[0])
     m = m[m["subset"] == "eval"]
     rows = []
@@ -449,7 +455,7 @@ def load_cached_features(model_id: str, pool, data_dir, cache_dir, expected_matr
 
 
 def centroid_diagnostics(X, pool, tasks, table, records, max_pairs: int = 200_000, seed: int = SEED) -> pd.DataFrame:
-    """Post hoc, read-only: do M3 scores track the distance to the Real-training centroid?
+    """Post hoc, read-only: the empirical association between M3 scores and the distance to the Real-training centroid.
 
     Per outer task: standardise with the mean and population SD of that task's Real training rows (zero-SD columns
     left unscaled, as StandardScaler does), then report the median squared distance between Real training rows times
