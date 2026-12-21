@@ -391,8 +391,9 @@ class TestSealedTest(unittest.TestCase):
             code = (SRC / f"{name}.py").read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"""["']test(\.csv)?["']|test\.csv""", code.replace("Internal Test file", "")), name)
 
-    def test_registry_has_only_m0_m1_m2_with_the_same_budget(self):
-        self.assertEqual(set(models.REGISTRY), {"M0", "M1", "M2"})
+    def test_registry_has_only_m0_to_m3_and_the_lr_models_share_the_budget(self):
+        self.assertEqual(set(models.REGISTRY), {"M0", "M1", "M2", "M3"})
+        self.assertEqual(models.REGISTRY["M3"].kind, "oneclass")
         m0 = models.REGISTRY["M0"]
         for mid, feat in (("M1", "cqcc_mean_std"), ("M2", "wav2vec2_base_l1-12avg_mean_std")):
             m = models.REGISTRY[mid]

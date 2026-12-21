@@ -10,9 +10,10 @@ Convention: ``score`` returns a spoof score, HIGHER = MORE LIKELY FAKE (label 1)
 Preprocessing (``StandardScaler``) lives INSIDE each model, so it is refit on exactly the rows
 given to ``fit`` and nothing else: the training part of the fold (Real rows only for one-class).
 
-Registered: M0 (MFCC), M1 (CQCC) and M2 (frozen wav2vec 2.0), all with the same LR budget.
-``OCPureSVM`` exists so the engine and its tests cover the one-class code path; M3 (OC-Pure on
-the M2 features) is not instantiated here.
+Registered: M0 (MFCC), M1 (CQCC) and M2 (frozen wav2vec 2.0), all with the same LR budget, and
+M3 = ``OCPureSVM`` on exactly the M2 features (contract section 8): RBF kernel, ``nu = 0.05``,
+``gamma = "scale"``, every other scikit-learn default, fixed in advance (no grid, no tuning).
+M3 reads the M2 feature cache and never extracts features itself (``requires_cached_features``).
 """
 from __future__ import annotations
 
@@ -74,6 +75,16 @@ class OCPureSVM:
     def score(self, X):
         return -self.svm.decision_function(self.scaler.transform(X))
 
+    def estimator_params(self) -> dict:
+        """Every scaler and One-Class SVM parameter actually used (scikit-learn defaults included)."""
+        return {"scaler": StandardScaler().get_params(),
+                "one_class_svm": OneClassSVM(kernel="rbf", nu=self.nu, gamma=self.gamma).get_params()}
+
+    def fit_info(self) -> dict:
+        """Descriptive facts of the fitted model (no score, no label): gamma value and support-vector count."""
+        return {"gamma_value": float(self.svm._gamma), "n_support_vectors": int(self.svm.support_vectors_.shape[0]),
+                "n_features": int(self.svm.support_vectors_.shape[1])}
+
 
 @dataclass(frozen=True)
 class ModelSpec:
@@ -84,6 +95,7 @@ class ModelSpec:
     selection: str                                # "inner_cv_eer" | "fixed"
     threshold_rule: str                           # "inner_cv_eer_point" | "real_p95_inner_cv"
     features: str                                 # extractor name this spec is meant for
+    requires_cached_features: bool = False        # True: read an existing complete feature cache, never extract
 
     def describe(self) -> dict:
         return {"model_id": self.model_id, "kind": self.kind, "grid": list(self.grid), "selection": self.selection,
@@ -93,7 +105,7 @@ class ModelSpec:
 M0_STAGE3 = ModelSpec("M0", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
                       "inner_cv_eer", "inner_cv_eer_point", "mfcc_mean_std")
 
-# Engine-support spec for the one-class code path (tests only; M3 is not run in S3.01).
+# Engine-support spec for the one-class code path (tests only; the registered model is M3_STAGE3 below).
 OC_PURE_ENGINE_SUPPORT = ModelSpec("OC-Pure(engine)", "oneclass", ({"nu": 0.05, "gamma": "scale"},),
                                    lambda **p: OCPureSVM(**p), "fixed", "real_p95_inner_cv", "any")
 
@@ -103,4 +115,10 @@ M1_STAGE3 = ModelSpec("M1", "binary", tuple({"C": c} for c in LR_C_GRID), lambda
 M2_STAGE3 = ModelSpec("M2", "binary", tuple({"C": c} for c in LR_C_GRID), lambda **p: BinaryLR(**p),
                       "inner_cv_eer", "inner_cv_eer_point", "wav2vec2_base_l1-12avg_mean_std")  # same budget as M0/M1
 
-REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3, "M2": M2_STAGE3}       # M3 and M4 are intentionally absent
+M3_FIXED_PARAMS = {"nu": 0.05, "gamma": "scale"}  # contract section 8: fixed in advance, no Fake-label selection
+
+M3_STAGE3 = ModelSpec("M3", "oneclass", (dict(M3_FIXED_PARAMS),), lambda **p: OCPureSVM(**p),
+                      "fixed", "real_p95_inner_cv", M2_STAGE3.features,            # exactly the M2 representation
+                      requires_cached_features=True)                               # reuse the M2 cache, never re-extract
+
+REGISTRY = {"M0": M0_STAGE3, "M1": M1_STAGE3, "M2": M2_STAGE3, "M3": M3_STAGE3}   # M4 is intentionally absent
