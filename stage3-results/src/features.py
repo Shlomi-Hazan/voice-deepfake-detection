@@ -329,8 +329,95 @@ class Wav2Vec2LayerAvgMeanStd(FeatureExtractor):
         return self.embed([audio])[0]                    # batch size 1
 
 
+WAVLM_MODEL_ID = "microsoft/wavlm-base-plus"
+WAVLM_REVISION = "4c66d4806a428f2e922ccfa1a962776e232d487b"   # Hugging Face commit of the model repo (main)
+WAVLM_FILE_SHA256 = {
+    "config.json": "fea6df1c2700a3954fc07e70588aecc9055eeb28db2ff57151a2db0d19180ed4",
+    "preprocessor_config.json": "99272fe8ccfab114b68b478681ea47ee3a1ce62bb788cb92dd6e4f69fb1f1da2",
+    "pytorch_model.bin": "3bb273a6ace99408b50cfc81afdbb7ef2de02da2eab0234e18db608ce692fe51",
+}
+# Same overrides as M2. The pinned config has apply_spec_augment=True, mask_time_prob=0.05, layerdrop=0.05.
+WAVLM_CONFIG_OVERRIDES = {"apply_spec_augment": False, "mask_time_prob": 0.0, "mask_feature_prob": 0.0, "layerdrop": 0.0}
+# Feature-extractor settings READ from the pinned preprocessor_config.json (they differ from wav2vec 2.0 Base):
+# no per-clip normalisation, and the processor would return an attention mask by default.
+WAVLM_PROCESSOR = {"class": "transformers.Wav2Vec2FeatureExtractor", "do_normalize": False,
+                   "return_attention_mask_default": True, "sampling_rate": 16000, "feature_size": 1,
+                   "padding_value": 0.0}
+# Model-config fields that define the architecture (read from the pinned config.json; max_bucket_distance is
+# absent there and takes the transformers WavLMConfig default).
+WAVLM_ARCHITECTURE = {"num_hidden_layers": 12, "hidden_size": 768, "feat_extract_norm": "group",
+                      "do_stable_layer_norm": False, "num_buckets": 320, "max_bucket_distance": 800}
+
+
+class WavLMLayerAvgMeanStd(Wav2Vec2LayerAvgMeanStd):
+    """M4 representation: the M2 pipeline with only the backbone replaced by frozen WavLM Base+.
+
+    Contract section 8 ("same fixed rule as M2"); parameters in section 12. Shared with M2 unchanged:
+    audio loading (64,000 samples, nothing padded or truncated), batch size 1, CPU float32, 4 threads,
+    deterministic algorithms, ``hidden_states[1:13]`` averaged with equal weights and
+    ``pool_layer_average_mean_std`` (mean + std, ddof = 0, 1,536-d float32). Different, as read from
+    the pinned checkpoint:
+      * processor: ``do_normalize=False``, so the samples are passed through unchanged (no per-clip
+        normalisation is added); no attention mask is passed. The processor's default would return an
+        all-ones mask for an unpadded clip; on synthetic audio the hidden states with and without it
+        are identical (max difference 0.0) at batch size 1;
+      * model: ``WavLMModel`` (gated relative position bias), with the same masking/layerdrop overrides.
+    The M2 class is not modified; this subclass only overrides the model identity, ``config`` and
+    ``load``.
+    """
+    name = "wavlm_base_plus_l1-12avg_mean_std"
+    IMPLEMENTATION_VERSION = 1
+
+    def __init__(self, device="cpu", num_threads=4, layers=tuple(range(1, 13)), model_id=WAVLM_MODEL_ID,
+                 revision=WAVLM_REVISION, file_sha256=None, sr=16000, n_samples=64000):
+        super().__init__(device=device, num_threads=num_threads, layers=layers, model_id=model_id, revision=revision,
+                         file_sha256=dict(file_sha256 or WAVLM_FILE_SHA256), sr=sr, n_samples=n_samples)
+
+    def config(self):
+        c = super().config()
+        c.update({"model_class": "transformers.WavLMModel", "config_overrides": WAVLM_CONFIG_OVERRIDES,
+                  "processor": {**WAVLM_PROCESSOR, "padding": False, "attention_mask": False,
+                                "additional_normalisation": None},
+                  "architecture": WAVLM_ARCHITECTURE})
+        return c
+
+    def load(self):
+        """Load processor and frozen WavLM once; later calls reuse them."""
+        if self._model is not None:
+            return self._model, self._processor
+        import torch
+        from transformers import Wav2Vec2FeatureExtractor, WavLMConfig, WavLMModel
+        self._verify_files()
+        torch.set_num_threads(self.num_threads)
+        torch.use_deterministic_algorithms(True)
+        kw = dict(revision=self.revision, local_files_only=True)
+        processor = Wav2Vec2FeatureExtractor.from_pretrained(self.model_id, **kw)
+        read = {"do_normalize": processor.do_normalize, "return_attention_mask_default": processor.return_attention_mask,
+                "sampling_rate": processor.sampling_rate, "feature_size": processor.feature_size,
+                "padding_value": processor.padding_value}
+        if read != {k: v for k, v in WAVLM_PROCESSOR.items() if k != "class"}:
+            raise ValueError(f"unexpected processor configuration for the pinned checkpoint: {read}")
+        cfg = WavLMConfig.from_pretrained(self.model_id, **kw, **WAVLM_CONFIG_OVERRIDES)
+        if {k: getattr(cfg, k) for k in WAVLM_ARCHITECTURE} != WAVLM_ARCHITECTURE:
+            raise ValueError("unexpected model configuration for the pinned checkpoint")
+        model, info = WavLMModel.from_pretrained(self.model_id, config=cfg, output_loading_info=True,
+                                                 dtype=torch.float32, **kw)
+        if info.get("missing_keys") or info.get("mismatched_keys"):
+            raise ValueError(f"checkpoint did not load completely: {info}")
+        model.eval()
+        for p in model.parameters():
+            p.requires_grad_(False)
+        model = model.to(self.device)
+        actual = {p.device.type for p in model.parameters()} | {p.dtype for p in model.parameters()}
+        if actual != {torch.device(self.device).type, torch.float32}:
+            raise RuntimeError(f"model is not entirely on {self.device} in float32: {actual}")
+        self._model, self._processor = model, processor
+        return self._model, self._processor
+
+
 EXTRACTORS = {MFCCMeanStd.name: MFCCMeanStd, CQCCMeanStd.name: CQCCMeanStd,
-              Wav2Vec2LayerAvgMeanStd.name: Wav2Vec2LayerAvgMeanStd}
+              Wav2Vec2LayerAvgMeanStd.name: Wav2Vec2LayerAvgMeanStd,
+              WavLMLayerAvgMeanStd.name: WavLMLayerAvgMeanStd}
 
 
 class FeatureCache:

@@ -324,8 +324,8 @@ class TestRunMetadata(Base):
             return set().union(*(TestRunMetadata.all_keys(v) for v in obj)) if obj else set()
         return set()
 
-    def test_m0_m1_m2_configs_contain_no_m3_specific_keys(self):
-        for mid in ("M0", "M1", "M2"):
+    def test_m0_m1_m2_m4_configs_contain_no_m3_specific_keys(self):
+        for mid in ("M0", "M1", "M2", "M4"):
             spec = models.REGISTRY[mid]
             for protocol, tasks in (("p0cv", self.p0[:2]), ("p1a", self.p1a[:2])):
                 with warnings.catch_warnings():

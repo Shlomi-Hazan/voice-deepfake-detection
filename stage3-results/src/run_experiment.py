@@ -1,9 +1,9 @@
-"""Experiment entry point (shared engine; M0, M1, M2, M3).
+"""Experiment entry point (shared engine; M0, M1, M2, M3, M4).
 
 Two clearly separated modes for M0:
 
   m0-historical   Stage 1 configuration (Train -> Validation, C=1, predict_proba), then verify_m0.py.
-  stage3 --model {M0,M1,M2,M3}
+  stage3 --model {M0,M1,M2,M3,M4}
                   Evaluation Contract v1.0 rules: outer protocol, inner grouped CV, C from the grid,
                   threshold from training data, aligned pooling.  Use --smoke in S3.01: the output is
                   labelled "smoke", written to the git-ignored OUTPUT_DIR and its numbers are not results.
@@ -15,6 +15,8 @@ Usage (pinned experiment environment, DATA_DIR set):
     python stage3-results/src/run_experiment.py fetch-checkpoint --model M2   # once: pinned wav2vec 2.0 files
     python stage3-results/src/run_experiment.py stage3 --model M2 --protocol p0cv --smoke
     python stage3-results/src/run_experiment.py stage3 --model M3 --protocol all --smoke  # needs the complete M2 cache
+    python stage3-results/src/run_experiment.py fetch-checkpoint --model M4   # once: pinned WavLM Base+ files
+    python stage3-results/src/run_experiment.py stage3 --model M4 --protocol all --smoke
 (``m0-stage3`` is kept as an alias of ``stage3 --model M0``.)
 M3 (OC-Pure) reuses the M2 feature cache and never extracts: if that cache is missing or incomplete it stops.
 """
