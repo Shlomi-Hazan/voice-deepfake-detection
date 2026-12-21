@@ -13,6 +13,9 @@ dependencies:
       - scikit-learn==1.9.1
       - librosa==0.11.0
       - soxr==1.1.0
+      - torch==2.16.0            # M2: frozen wav2vec 2.0 (CPU float32)
+      - transformers==5.27.1
+      - huggingface_hub==2.8.0
       - soundfile==0.14.0
       - joblib==1.6.0
       - matplotlib==3.11.2
